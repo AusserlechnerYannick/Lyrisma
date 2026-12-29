@@ -14,7 +14,7 @@ function baue({ hier = true, wirkt = true } = {}) {
   const el = () => ({ body: null }), DOMParser = class { parseFromString(t) { return { body: { textContent: t.replace(/<[^>]+>/g, '') } }; } };
   const kopf = lies('bauteile').split('\nfunction bildchen')[0].split('\n').filter(z => !/^const (taste|zeichen) /.test(z)).join('\n');
   const kern = readFileSync(new URL('../src/kern.js', import.meta.url), 'utf8').split('\n').find(z => z.startsWith('const bildUrl'));
-  const r = new Function('window', 'performance', 'klemme', 'warte', 'Handy', 'verbund', 'frage', 'oberflaeche', 'melde', 'notiere', 'zugang', 'navigator', 'DOMParser', 'el', `${kern}\n${kopf}\n${lies('spieler')}\nreturn { spieler, ding, infos };`)(w.fenster, { now: () => w.uhr }, (x, a, b) => Math.min(b, Math.max(a, x)), async ms => { w.uhr += ms; }, Handy, verbund, frage, { lied() {}, cover() {}, stand() {} }, t => w.hinweise.push(t), () => {}, { an: true }, { onLine: true }, DOMParser, el);
+  const r = new Function('window', 'performance', 'klemme', 'warte', 'Handy', 'verbund', 'frage', 'oberflaeche', 'melde', 'notiere', 'zugang', 'navigator', 'DOMParser', 'el', `${kern}\n${kopf}\n${lies('spieler')}\nreturn { spieler, ding, infos, wischZiel };`)(w.fenster, { now: () => w.uhr }, (x, a, b) => Math.min(b, Math.max(a, x)), async ms => { w.uhr += ms; }, Handy, verbund, frage, { lied() {}, cover() {}, stand() {} }, t => w.hinweise.push(t), () => {}, { an: true }, { onLine: true }, DOMParser, el);
   return Object.assign(w, r, { verbund });
 }
 const ruhe = () => new Promise(r => setTimeout(r, 5));
@@ -53,4 +53,9 @@ test('Einträge aus allen Verpackungen, Unbekanntes fällt weg', () => {
   assert.equal(ding({ item: { data: { uri: 'spotify:user:x:folder:1', name: 'D', playlistCount: 2 } } }).art, 'ordner');
   assert.equal(ding({ entity: { _uri: ID, data: { uri: ID, identityTrait: { name: 'N', contributors: { items: [{ name: 'C' }] } } } } }).zusatz, 'C');
   assert.equal(ding({ content: { data: { __typename: 'NotFound' } } }), null); assert.equal(ding(null), null);
+});
+test('Wischen: kurzer Schwung und langsames Ziehen wechseln den Song, Tippen und Senkrechtes nicht', () => {
+  const { wischZiel } = baue();
+  assert.equal(wischZiel(-60, 40, 600), 'weiter'); assert.equal(wischZiel(60, 0, 600), 'zurueck'); assert.equal(wischZiel(-25, 10, 60), 'weiter');
+  for (const x of [[-25, 0, 600], [-5, 0, 5], [-60, 80, 100], [0, 0, 0]]) assert.equal(wischZiel(...x), '');
 });

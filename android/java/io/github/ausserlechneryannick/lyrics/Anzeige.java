@@ -10,6 +10,7 @@ import android.content.pm.ApplicationInfo;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.graphics.Rect;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -37,6 +38,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Locale;
+import java.util.List;
 import java.util.Map;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -100,6 +102,7 @@ public class Anzeige extends Activity {
                 bereit = gross = false;
                 vollbild();
                 fremd = !HOST.equals(Uri.parse(url).getHost());
+                v.setSystemGestureExclusionRects(List.of());
                 rahmen.requestApplyInsets();
                 if (fremd) zeige();
             }
@@ -269,6 +272,11 @@ public class Anzeige extends Activity {
         @JavascriptInterface public String gehoert() { return fremd ? "{}" : spotify().gehoert(); }
         @JavascriptInterface public String kann() { return fremd ? "" : spotify().kann(); }
         @JavascriptInterface public void anzeige(boolean an) { tu(() -> { gross = an; vollbild(); }); }
+        /** In diesem Streifen (CSS-Pixel) gehört Wischen ab dem Rand der App, sonst nähme es die Zurück-Geste. */
+        @JavascriptInterface public void randfrei(double oben, double unten) {
+            float d = getResources().getDisplayMetrics().density;
+            tu(() -> web.setSystemGestureExclusionRects(unten > oben ? List.of(new Rect(0, (int) (oben * d), web.getWidth(), (int) (unten * d))) : List.of()));
+        }
         @JavascriptInterface public void wach(boolean an) { tu(() -> { wach = an; vollbild(); }); }
     }
 }

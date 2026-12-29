@@ -250,7 +250,8 @@ function statistikSeite() {
     const p = a.me?.profile, k = (p?.topArtists?.items || []).map(x => ding(x)).filter(Boolean), t = (p?.topTracks?.items || []).map(x => ding(x)).filter(Boolean);
     feld.replaceChildren(...(k.length ? [regal('Deine Top-Künstler', k)] : []), ...(t.length ? [el('h2', '', 'Deine Top-Songs'), ...t.map((x, i) => zeile(x, { nummer: i + 1 }))] : []), ...(!k.length && !t.length ? [leer('Für diesen Zeitraum hat Spotify noch keine Statistik.')] : []));
   }); };
-  s.f.append(el('h1', '', 'Hörstatistik'), zahlen, el('p', 'ly-klein', 'Minuten zählt Lyrisma auf diesem Handy, seit es installiert ist.'), chips([['SHORT_TERM', '4 Wochen'], ['MID_TERM', '6 Monate'], ['LONG_TERM', '1 Jahr']], 'SHORT_TERM', lade), feld); lade('SHORT_TERM'); return s;
+  s.f.append(el('h1', '', 'Hörstatistik'), zahlen, el('p', 'ly-klein', 'Minuten zählt Lyrisma auf diesem Handy, seit es installiert ist.'),
+    punkt('users-three', 'Mit Freunden vergleichen', () => Handy.inSpotify('https://open.spotify.com/listeningstats'), 'Öffnet die Hörstatistik in der Spotify-App. Nur dort zeigt Spotify die Daten deiner Freunde.'), chips([['SHORT_TERM', '4 Wochen'], ['MID_TERM', '6 Monate'], ['LONG_TERM', '1 Jahr']], 'SHORT_TERM', lade), feld); lade('SHORT_TERM'); return s;
 }
 function aboSeite() {
   const s = seite('abo', 'Dein Abo'), feld = el('div'); s.f.append(el('h1', '', 'Dein Abo'), feld);

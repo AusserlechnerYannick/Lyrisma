@@ -6,10 +6,14 @@ const leiste = {
     this.plus = zeichen('Hinzufügen', plus, 'plus-circle'); this.play = zeichen('Abspielen', () => S.Player.togglePlay(), 'play');
     m.append(this.bild, t, zeichen('Geräte', geraeteWahl, 'devices'), this.plus, this.play, this.strich); m.setAttribute('role', 'button'); m.setAttribute('aria-label', 'Wiedergabe groß zeigen');
     m.addEventListener('click', e => { if (!e.target.closest('button')) gross.oeffne(); });
-    let x = null; m.addEventListener('touchstart', e => { x = e.touches[0].clientX; }, { passive: true });
-    m.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - x; if (Math.abs(d) > 70) spieler.tue(d < 0 ? 'weiter' : 'zurueck'); }, { passive: true });
+    const rand = el('div', 'ly-wisch'); rand.append(m); wische(rand, [this.titel, this.wer]);
     const n = el('nav', 'ly-tabs'); this.tabs = Object.fromEntries([['start', 'Start', 'house'], ['suche', 'Suche', 'magnifying-glass'], ['bibliothek', 'Bibliothek', 'books']].map(([k, name, sym]) => { const b = taste([symbol(sym), el('span', '', name)], () => zeigeTab(k)); n.append(b); return [k, b]; }));
-    w.append(m, n); document.body.append(hinweisfeld);
+    n.append(taste([symbol('users-three'), el('span', '', 'Jam')], jam)); w.append(rand, n); document.body.append(hinweisfeld);
+  },
+  /** Am Bildschirmrand soll Wischen auf der Leiste den Song wechseln und nicht die Zurück-Geste des Handys auslösen. */
+  randfrei() {
+    const r = this.mini.getBoundingClientRect(), da = r.height && this.mini.contains(document.elementFromPoint(r.left + 70, r.top + r.height / 2)), neu = da ? [r.top - 6, r.bottom + 3] : [0, 0];
+    if (String(neu) !== this.frei) { this.frei = String(neu); Handy.randfrei(...neu); }
   },
   wende() { for (const [k, b] of Object.entries(this.tabs)) if (k === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); },
 };
@@ -26,12 +30,12 @@ const gross = {
     const zeiten = el('div', 'ly-zeiten'); zeiten.append(this.links, this.rechts); lauf.append(this.lauf, zeiten);
     this.play = taste(symbol('play'), () => S.Player.togglePlay(), 'ly-start', 'Abspielen'); this.misch = zeichen('Zufallswiedergabe', () => spieler.tue('mischen', !spieler.mischen), 'shuffle', 'ly-misch'); this.wieder = zeichen('Wiederholen', () => spieler.tue('wiederholen', (spieler.wiederholen + 1) % 3), 'repeat');
     knoepfe.append(this.misch, zeichen('Zurück', () => spieler.tue('zurueck'), 'skip-back'), this.play, zeichen('Weiter', () => spieler.tue('weiter'), 'skip-forward'), this.wieder);
-    unten.append(this.geraet = taste([symbol('devices'), el('span')], geraeteWahl, 'ly-geraet', 'Geräte und Jam'), zeichen('Lyrics', () => buehne.oeffne(), 'microphone-stage'), zeichen('Teilen', () => spieler.item && Handy.teile(linkVon(spieler.item.uri)), 'share-network'), zeichen('Warteschlange', schlange, 'queue'));
+    unten.append(this.geraet = taste([symbol('devices'), el('span')], geraeteWahl, 'ly-geraet', 'Geräte und Jam'), zeichen('Jam', jam, 'users-three'), zeichen('Lyrics', () => buehne.oeffne(), 'microphone-stage'), zeichen('Teilen', () => spieler.item && Handy.teile(linkVon(spieler.item.uri)), 'share-network'), zeichen('Warteschlange', schlange, 'queue'));
     this.lyrics = taste([el('h2', '', 'Lyrics'), this.zeilen = el('div', 'ly-verse')], () => buehne.oeffne(), 'ly-karteLyrics', 'Lyrics groß zeigen'); this.info = el('div', 'ly-infos');
     const r = this.rolle = el('div', 'ly-grossrolle'), eins = el('div', 'ly-schirm'); eins.append(this.bild, titelzeile, lauf, knoepfe, unten); r.append(kopf, eins, this.lyrics, this.info); w.append(r); document.body.append(w);
     r.addEventListener('scroll', () => { const f = r.scrollTop > eins.offsetHeight * .6; if (f !== this.fest) { this.fest = f; kopf.classList.toggle('fest', f); this.kopfzeile(); } }, { passive: true });
     ziehZu(w, () => this.schliesse(), () => r.scrollTop);
-    let x = null; this.bild.addEventListener('touchstart', e => { x = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true }); this.bild.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - x[0], dy = e.changedTouches[0].clientY - x[1]; if (Math.abs(dx) > 80 && Math.abs(dy) < 60) spieler.tue(dx < 0 ? 'weiter' : 'zurueck'); }, { passive: true });
+    wische(this.bild, [this.bild]);
   },
   oeffne() { if (this.offen || !spieler.item) return; this.offen = true; this.w.hidden = false; this.w.style.transform = ''; this.rolle.scrollTop = 0; document.getElementById('main').inert = true; requestAnimationFrame(() => this.w.classList.add('da')); this.w.focus({ preventScroll: true }); this.fuelle(); buehne.ladeText(); },
   kopfzeile() { this.herkunft.textContent = this.fest ? spieler.item?.name || '' : spieler.kontextName || spieler.item?.album?.name || ''; },
@@ -76,6 +80,7 @@ const oberflaeche = {
   },
   knopf(b, sym, name) { if (b.dataset.sym !== sym) { b.dataset.sym = sym; b.replaceChildren(sym === 'laedt' ? el('i', 'ly-kreis') : symbol(sym)); } b.setAttribute('aria-label', name); },
   takt() { // läuft viermal pro Sekunde
+    if (!document.hidden) leiste.randfrei();
     if (document.hidden || !spieler.item) return; const ms = spieler.stelle(), p = ms / (spieler.dauer || 1); leiste.strich.style.setProperty('--w', p);
     if (gross.offen) { if (!gross.zieht) { gross.lauf.value = p * 1000; gross.lauf.style.setProperty('--w', p); gross.links.textContent = zeit(ms); } gross.rechts.textContent = zeit(spieler.dauer); gross.verse(ms + versatz()); }
   },

@@ -28,6 +28,8 @@ function ding(e, uid) {
   };
 }
 const spielbar = d => d.art === 'track' || d.art === 'episode';
+/** Wohin eine Fingerbewegung führt: 48 Pixel reichen, bei Schwung auch 18. Eher senkrecht zählt nicht. */
+const wischZiel = (dx, dy, ms) => { const x = Math.abs(dx); return x > Math.abs(dy) && (x > 48 || (x > 18 && x / Math.max(ms, 1) > .3)) ? (dx < 0 ? 'weiter' : 'zurueck') : ''; };
 
 function bildchen(d, klasse = '') {
   const h = el('span', `ly-bild ${klasse}${d.rund ? ' rund' : ''}${d.art === 'mag' ? ' mag' : ''}`);
@@ -108,6 +110,30 @@ function ziehZu(e, zu, oben) {
   e.addEventListener('touchmove', t => { if (!a) return; const dx = t.touches[0].clientX - a[0]; y = t.touches[0].clientY - a[1]; if (y < 0 || (Math.abs(dx) > y && y < 20)) { a = null; e.style.transform = e.style.transition = ''; return; } if (t.cancelable && y > 4) t.preventDefault(); e.style.transition = 'none'; e.style.transform = `translateY(${y}px)`; }, { passive: false });
   for (const n of ['touchend', 'touchcancel']) e.addEventListener(n, () => { if (!a) return; a = null; e.style.transition = ''; e.style.transform = ''; if (y > 110) zu(); }, { passive: true });
 }
+/** Waagrecht wischen wechselt den Song. Die Teile folgen dem Finger und kommen mit dem neuen Song von der anderen Seite herein. */
+function wische(flaeche, teile) {
+  let a = null, nr = 0, gewischt = -1e9;
+  const lege = (x, dauer) => teile.forEach(t => Object.assign(t.style, { transition: dauer ? `translate ${dauer}ms ease-out, opacity ${dauer}ms` : 'none', translate: x ? `${x}px` : '', opacity: 1 - Math.min(1, Math.abs(x) / flaeche.offsetWidth) }));
+  flaeche.addEventListener('pointerdown', e => { if (!e.isPrimary || !spieler.item) return; nr++; gewischt = -1e9; a = { x: e.clientX, y: e.clientY, t: e.timeStamp }; });
+  flaeche.addEventListener('pointermove', e => {
+    if (!a || !e.isPrimary) return; const dx = e.clientX - a.x;
+    if (!a.quer && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - a.y)) { a.quer = true; flaeche.setPointerCapture(e.pointerId); }
+    if (a.quer) lege(dx);
+  });
+  // touch-action allein reicht nicht: Während der Song wechselt, hält Chromium manchen Wischer für Scrollen und bricht ihn ab
+  flaeche.addEventListener('touchmove', e => { if (a?.quer && e.cancelable) e.preventDefault(); }, { passive: false });
+  flaeche.addEventListener('pointerup', async e => {
+    if (!a || !e.isPrimary) return;
+    const dx = e.clientX - a.x, ziel = wischZiel(dx, e.clientY - a.y, e.timeStamp - a.t), weit = Math.sign(dx) * flaeche.offsetWidth, n = nr, uri = spieler.item?.uri; if (a.quer || ziel) gewischt = e.timeStamp; a = null;
+    if (!ziel) return lege(0, 160);
+    lege(weit, 130); spieler.tue(ziel);
+    await warte(130); await bis(() => n !== nr || spieler.item?.uri !== uri, 900);
+    if (n !== nr) return; // schon die nächste Berührung
+    lege(-weit); flaeche.getBoundingClientRect(); lege(0, 200);
+  });
+  flaeche.addEventListener('pointercancel', () => { a = null; lege(0, 160); });
+  flaeche.addEventListener('click', e => { if (e.timeStamp - gewischt < 300) e.stopPropagation(); }, true); // ein schneller Wischer kommt manchmal zusätzlich als Tippen an
+}
 const punkt = (sym, text, tut, zusatz) => { const t = el('span', 'ly-text'); t.append(el('b', '', text)); if (zusatz) t.append(el('small', '', zusatz)); return taste([symbol(sym), t], tut, 'ly-punkt'); };
 const kopfVon = d => { const k = el('div', 'ly-blattkopf'), t = el('span', 'ly-text'); t.append(el('b', '', d.name), el('small', '', d.zusatz || '')); k.append(bildchen(d), t); return k; };
 const linkVon = uri => `https://open.spotify.com/${uri.split(':').slice(1).join('/')}`;
@@ -173,12 +199,13 @@ function geraeteWahl() {
   };
   const r = blatt.zeige('Verbinden'); male(); verbund.beiWechsel = () => { if (blatt.offen && blatt.rolle === r) male(); }; verbund.verbinde(); if (!verbund.hier()) Handy.wecke();
 }
-/** Ein Jam läuft in der Spotify-App, Lyrisma gibt den Link dorthin weiter und zeigt dann, was spielt. */
+/** Ein Jam läuft in der Spotify-App: Lyrisma startet ihn dort oder gibt den Einladungslink weiter und zeigt dann, was spielt. */
 function jam() {
   const f = el('input', 'ly-feld'); Object.assign(f, { type: 'url', placeholder: 'Jam-Link einfügen' });
   const los = () => { const u = f.value.match(/https:\/\/(?:open\.spotify\.com|spotify\.link|spotify\.app\.link)\/\S+/)?.[0]; if (u) { blatt.schliesse(); Handy.inSpotify(u); } else melde('Das ist kein Link von Spotify.'); };
   f.addEventListener('keydown', e => { if (e.key === 'Enter') los(); });
-  blatt.zeige('Jam', el('p', 'ly-klein', 'Einladungslink einfügen und beitreten. Spotify öffnet sich kurz und spielt den Jam, danach kannst du hierher zurück.'), f, taste('Beitreten', los, 'ly-haupt'), punkt('arrow-square-out', 'Jam starten oder Code scannen', () => { blatt.schliesse(); Handy.inSpotify(''); }, 'Öffnet die Spotify-App'));
+  blatt.zeige('Jam', punkt('users-three', 'Jam erstellen', () => { blatt.schliesse(); Handy.inSpotify('https://open.spotify.com/jam'); }, 'Startet in der Spotify-App, dort lädst du Freunde ein. Danach kannst du hierher zurück.'),
+    el('p', 'ly-klein', 'Oder einem Jam beitreten:'), f, taste('Beitreten', los, 'ly-haupt'));
 }
 async function schlange() {
   const r = blatt.zeige('Warteschlange', lader()), n = (verbund.stand?.next_tracks || []).filter(t => /^spotify:(track|episode):/.test(t.uri) && t.metadata?.hidden !== 'true').slice(0, 50);
