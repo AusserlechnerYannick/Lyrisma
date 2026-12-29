@@ -1,0 +1,14 @@
+Glasklang für Spotify (Windows)
+
+1. Diese ZIP-Datei zuerst ganz entpacken (Rechtsklick, "Alle extrahieren").
+2. Spotify einmal öffnen und anmelden. Es muss von spotify.com stammen, nicht aus dem Microsoft Store.
+3. Installieren.bat doppelklicken, nicht als Administrator.
+   Meldet Windows "Der Computer wurde durch Windows geschützt":
+   "Weitere Informationen", dann "Trotzdem ausführen".
+4. Öffnen: Funkel-Symbol unten rechts in der Spotify-Leiste oder Alt+G.
+
+Nach einem Spotify-Update: Installieren.bat noch einmal starten.
+Entfernen: Entfernen.bat
+
+Lyrics von Genius: kostenlosen Schlüssel von https://genius.com/api-clients
+in den Einstellungen der Anzeige eintragen.

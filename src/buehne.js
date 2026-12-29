@@ -64,12 +64,14 @@ const buehne = {
     else { e.stopPropagation(); return; } // Spotifys eigene Tasten sollen hinter der Anzeige nichts auslösen
     e.preventDefault(); e.stopPropagation();
   },
-  vollbild(an) { return (an ? document.documentElement.requestFullscreen() : document.exitFullscreen()).catch(() => {}); },
+  // Verlässt Esc das Vollbild, schließt sich auch die Anzeige. Knopf und F verlassen nur das Vollbild.
+  vollbild(an) { if (!an) this.voll = false; return (an ? document.documentElement.requestFullscreen() : document.exitFullscreen()).catch(() => {}); },
   wecke() {
     this.w.classList.remove('ruhe');
     clearTimeout(this.ruheUhr);
     this.ruheUhr = setTimeout(() => { if (!einstellungen.offen && this.spielt && !this.fuss.matches(':has(:focus-visible)')) this.w.classList.add('ruhe'); }, 2800);
   },
+  dahinter(aus) { const m = document.querySelector('#main'); if (m) m.inert = aus; },
   verloren() { return this.gb.gl.g.isContextLost() || this.gr.g.isContextLost(); },
   // Zeichenflächen anlegen. Nach einem Grafik-Neustart (Ruhezustand, Treiber-Update) neue nehmen, die alten bleiben schwarz
   grafik() {
@@ -82,7 +84,7 @@ const buehne = {
     try { this.grafik(); } catch (e) { S.showNotification(`Glasklang: Grafik nicht verfügbar (${e.message})`, true); return; }
     this.offen = true; this.w.hidden = false; this.voll = false;
     this.vorherFokus = document.activeElement; this.w.focus();
-    setTimeout(() => { document.querySelector('#main').inert = this.offen; }, 600); // erst nach dem Einblenden, kostet kurz Rechenzeit
+    setTimeout(() => this.dahinter(this.offen), 600); // erst nach dem Einblenden, kostet kurz Rechenzeit
     requestAnimationFrame(() => this.w.classList.add('offen'));
     this.gb.hell = 0; this.gb.karte = 1;
     if (E.vollbild) this.vollbild(true);
@@ -94,31 +96,36 @@ const buehne = {
   schliesse() {
     if (!this.offen) return;
     this.offen = false; einstellungen.schalte(false);
-    document.querySelector('#main').inert = false; this.vorherFokus?.focus?.({ preventScroll: true });
+    this.dahinter(false); this.vorherFokus?.focus?.({ preventScroll: true });
     this.w.classList.remove('offen', 'ruhe');
     if (document.fullscreenElement) this.vollbild(false);
     this.gb.video?.pause();
     setTimeout(() => { if (!this.offen) this.w.hidden = true; }, 420);
   },
   // Ein Video ohne Seite liefe sonst unsichtbar in Endlosschleife weiter
-  weg(v) { if (v) { if (this.gb.video === v) this.gb.video = null; v.pause(); v.removeAttribute('src'); v.load(); } },
+  weg() {
+    const v = this.motiv?.video;
+    if (!v) return;
+    this.motiv = { bild: this.motiv.bild };
+    if (this.gb?.video === v) this.gb.video = null;
+    v.pause(); v.removeAttribute('src'); v.load();
+  },
   // Neues Lied: alles laden, Veraltetes verwerfen
   async lied(l) {
     aktuell = l; this.abbruch?.abort();
     const ab = this.abbruch = new AbortController(), gilt = () => !ab.signal.aborted;
-    this.weg(this.motiv?.video);
+    this.weg();
     this.lyr = null; this.textUri = null; this.quelleText = ''; this.setzeLyrics();
     this.titel.textContent = l?.titel || 'Nichts läuft'; this.wer.textContent = l?.kuenstler.join(', ') || '';
-    this.zettel.textContent = l ? `${l.titel} · ${l.kuenstler.join(', ')}` : '';
+    this.zettel.textContent = l ? [l.titel, l.kuenstler.join(', ')].filter(Boolean).join(' · ') : '';
+    if (einstellungen.offen) einstellungen.fuelle(); // Zeitversatz gehört zum Lied
     if (!l) return;
     if (this.offen) this.ladeText();
-    if (l.bild) {
-      const c = await ladeCover(l.bild).catch(e => { console.warn('[Glasklang] Cover', e.message); return null; });
-      if (!c || !gilt()) return;
-      this.farben = c.farben; this.motiv = { bild: c.klein }; this.wende(); thema.cover(l.bild, c.farben.hell);
-      if (this.offen) this.motivZeigen();
-      c.gross.then(g => { if (g && gilt() && this.motiv.bild === c.klein) { this.motiv.bild = g; if (this.offen && !this.gb.video) this.gb.zeige(g, true); } });
-    }
+    const c = await ladeCover(l.bild).catch(e => { console.debug('[Glasklang] Cover', e.message); return ohneCover(l); });
+    if (!gilt()) return;
+    this.farben = c.farben; this.motiv = { bild: c.klein }; this.wende(); thema.cover(c.url, c.farben.hell);
+    if (this.offen) this.motivZeigen();
+    c.gross?.then(g => { if (g && gilt() && this.motiv.bild === c.klein) { this.motiv.bild = g; if (this.offen && !this.gb.video) this.gb.zeige(g, true); } });
     if (this.offen) this.ladeVideo(l, ab.signal);
   },
   // Lyrics und Beat erst holen, wenn die Anzeige offen ist: vorher geht kein Titel an fremde Dienste
@@ -170,14 +177,14 @@ const buehne = {
     this.uhr.hidden = !E.uhr;
     if (['stil', 'groesse', 'dicke', 'schrift', 'symbole', 'hervorheben', 'position'].includes(name)) this.setzeLyrics();
     if (['spotify', 'lrclib', 'lrcred', 'genius', 'geniusSchluessel'].includes(name)) { lyricsLager.clear(); this.textUri = null; if (this.offen) this.ladeText(); }
-    if (name === 'canvas' && aktuell) { if (E.canvas) this.ladeVideo(aktuell, this.abbruch.signal); else if (this.motiv?.video) { this.weg(this.motiv.video); this.motiv = { bild: this.motiv.bild }; if (this.offen) this.gb.zeige(this.motiv.bild); } }
+    if (name === 'canvas' && aktuell) { if (E.canvas) this.ladeVideo(aktuell, this.abbruch.signal); else if (this.motiv?.video) { this.weg(); if (this.offen) this.gb.zeige(this.motiv.bild); } }
     if (['thema', 'unschaerfe', 'deckkraft'].includes(name)) thema.wende();
   },
   schleife() {
     if (!this.offen) return;
     requestAnimationFrame(() => this.schleife());
     const jetzt = performance.now(), dt = (jetzt - this.vorher) / 1000;
-    if (dt < 0.0125) return; // höchstens rund 80 Bilder pro Sekunde
+    if (dt < 0.0095) return; // höchstens rund 100 Bilder pro Sekunde
     this.vorher = jetzt;
     if (this.verloren()) { try { this.grafik(); if (this.motiv) this.motivZeigen(); } catch { this.vorher = jetzt + 500; } return; }
     const ms = stelle(), t = ms + versatz(), dauer = laenge() || 1;

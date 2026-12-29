@@ -116,7 +116,8 @@ function gleicheAn(fein, grob) {
 
 const NAMEN = { spotify: 'Spotify', lrclib: 'LRCLIB', lrcred: 'lrc.red', genius: 'Genius' };
 const passt = (l, titel, kuenstler, sekunden) => kernTitel(titel) === kernTitel(l.titel)
-  && l.kuenstler.some(k => ` ${vergleichbar(kuenstler)} `.includes(` ${vergleichbar(k)} `)) && Math.abs(sekunden - l.dauer / 1000) <= 4;
+  // Lokale Dateien haben oft keinen Interpreten, dann muss die Länge genauer stimmen
+  && (!l.kuenstler.length || l.kuenstler.some(k => ` ${vergleichbar(kuenstler)} `.includes(` ${vergleichbar(k)} `))) && Math.abs(sekunden - l.dauer / 1000) <= (l.kuenstler.length ? 4 : 2);
 const QUELLEN = {
   async spotify(l) {
     if (!l.uri.startsWith('spotify:track:')) return null;
@@ -128,8 +129,8 @@ const QUELLEN = {
     return fertig('zeile', lyrics.lines.map(z => ({ t0: +z.startTimeMs, t1: +z.endTimeMs, text: z.words })), l.dauer);
   },
   async lrclib(l) {
-    const frage = new URLSearchParams({ track_name: l.titel, artist_name: l.kuenstler[0] || '' });
-    let d = await hole(`https://lrclib.net/api/get?${frage}&album_name=${encodeURIComponent(l.album)}&duration=${Math.round(l.dauer / 1000)}`).then(r => r.json()).catch(() => null);
+    const von = l.kuenstler[0], frage = new URLSearchParams({ track_name: l.titel, ...(von && { artist_name: von }) });
+    let d = von && await hole(`https://lrclib.net/api/get?${frage}&album_name=${encodeURIComponent(l.album)}&duration=${Math.round(l.dauer / 1000)}`).then(r => r.json()).catch(() => null);
     if (!d) {
       const liste = await hole(`https://lrclib.net/api/search?${frage}`).then(r => r.json());
       d = liste.filter(x => passt(l, x.trackName, x.artistName, x.duration)).sort((a, b) => !!b.syncedLyrics - !!a.syncedLyrics)[0];
@@ -145,7 +146,7 @@ const QUELLEN = {
   },
   // Offizieller Weg: Suche über die Genius-API (eigener kostenloser Schlüssel), Text über das Einbett-Skript
   async genius(l) {
-    if (!E.geniusSchluessel) return null;
+    if (!E.geniusSchluessel || !l.kuenstler.length) return null; // ohne Interpret und Länge wäre es geraten
     const frage = new URLSearchParams({ q: `${kernTitel(l.titel)} ${l.kuenstler[0] || ''}`, access_token: E.geniusSchluessel });
     const { response } = await hole(`https://api.genius.com/search?${frage}`).then(r => r.json());
     const name = vergleichbar(l.kuenstler[0]);

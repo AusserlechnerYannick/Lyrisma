@@ -30,9 +30,11 @@ function glas(e, { saum = 14, staerke = 26, unschaerfe = 2.5 } = {}) {
   let alt = '';
   const passeAn = async () => {
     const b = Math.round(e.offsetWidth), h = Math.round(e.offsetHeight), r = Math.min(parseFloat(getComputedStyle(e).borderRadius) || 0, b / 2, h / 2);
-    if (!b || !h || alt === `${b},${h},${r}`) return;
-    alt = `${b},${h},${r}`;
+    const mass = `${b},${h},${r}`;
+    if (!b || !h || alt === mass) return;
+    alt = mass;
     const bild = await linsenBild(b, h, r, Math.min(saum, h / 2));
+    if (alt !== mass) return; // Größe hat sich inzwischen wieder geändert
     for (const x of [f, f.firstChild]) { x.setAttribute('width', b); x.setAttribute('height', h); }
     f.firstChild.setAttribute('href', bild);
     e.style.backdropFilter = `url(#${id}) saturate(1.5) brightness(1.08)`;

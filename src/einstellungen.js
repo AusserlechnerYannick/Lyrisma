@@ -53,7 +53,7 @@ const einstellungen = {
       this.gruppe('', this.zurueck()));
     this.quelle(); this.rolle.scrollTop = oben;
   },
-  quelle() { if (this.quellenzeile) this.quellenzeile.textContent = aktuell ? `Gerade: ${buehne.quelleText || '–'}` : 'Titel und Interpret gehen beim Suchen an diese Dienste.'; },
+  quelle() { if (this.quellenzeile) this.quellenzeile.textContent = aktuell ? `Gerade: ${buehne.quelleText || '–'}` : 'Titel, Interpret, Album und Länge gehen beim Suchen an diese Dienste.'; },
   gruppe(name, ...teile) { const g = el('section', 'gk-gruppe'); if (name) g.append(el('h3', '', name)); const k = el('div', 'gk-kasten'); k.append(...teile.filter(Boolean)); g.append(k); return g; },
   zeile(name, feld, hinweis) { const z = el('label', 'gk-z'), t = el('span', 'gk-name', name); if (hinweis) t.append(el('small', '', hinweis)); z.append(t, feld); return z; },
   schalter(name, k, hinweis) {
@@ -87,10 +87,18 @@ const einstellungen = {
   },
   schluessel() {
     const i = el('input', 'gk-text-feld'); Object.assign(i, { type: 'password', value: E.geniusSchluessel, placeholder: 'Client Access Token', autocomplete: 'off', spellcheck: false });
-    i.addEventListener('change', () => setze('geniusSchluessel', i.value.trim()));
+    const stand = el('p', 'gk-hinweis'); stand.setAttribute('role', 'status');
+    i.addEventListener('change', async () => {
+      const k = i.value.trim(); setze('geniusSchluessel', k);
+      if (!k) return;
+      // Einen falschen Schlüssel meldet Genius dem Browser nur als Ladefehler, deshalb gleich hier ausprobieren
+      stand.textContent = 'Prüfe Schlüssel …';
+      const gut = await hole(`https://api.genius.com/search?${new URLSearchParams({ q: 'test', access_token: k })}`).then(() => true, () => false);
+      stand.textContent = gut ? 'Schlüssel funktioniert.' : 'Genius nimmt diesen Schlüssel nicht an.';
+    });
     const z = this.zeile('Genius-Schlüssel', i, 'Kostenlos: genius.com/api-clients, dann „Generate Access Token“'); z.classList.add('hoch');
     const a = el('a', 'gk-verweis', 'Schlüssel holen'); a.href = 'https://genius.com/api-clients'; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    z.append(a); return z;
+    z.append(stand, a); return z;
   },
   zurueck() {
     const b = el('button', 'gk-zurueck', 'Alles auf Standard zurücksetzen'); b.type = 'button';

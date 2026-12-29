@@ -12,7 +12,7 @@ const kopf = `// NAME: Glasklang
 `;
 const code = `${kopf}(async () => {
 'use strict';
-while (!(globalThis.Spicetify?.Player && Spicetify.Platform?.PlayerAPI && Spicetify.Platform.AuthorizationAPI && Spicetify.LocalStorage && Spicetify.Playbar && document.querySelector('.Root__now-playing-bar'))) await new Promise(r => setTimeout(r, 200));
+while (!(globalThis.Spicetify?.Player && Spicetify.Platform?.PlayerAPI && Spicetify.Platform.AuthorizationAPI && Spicetify.LocalStorage && Spicetify.Playbar && document.querySelector('.Root__now-playing-bar') && document.querySelector('.Root__main-view'))) await new Promise(r => setTimeout(r, 200));
 if (document.getElementById('gk-stil')) return; // schon geladen
 ${teile.replace(/__(VERSION|SYMBOLE|SCHRIFT|STIL|THEMA)__/g, m => werte[m])}
 })();

@@ -41,10 +41,11 @@ function symbol(name, klasse = 'gk-sym') {
 const bildUrl = u => (u || '').replace('spotify:image:', 'https://i.scdn.co/image/');
 function lied(item = S.Player.data?.item) {
   if (!item?.uri) return null;
-  const m = item.metadata || {};
+  const m = item.metadata || {}, name = item.name || m.title || '', lokal = item.uri.startsWith('spotify:local:');
   return {
-    uri: item.uri, id: item.uri.split(':')[2], istLied: item.uri.startsWith('spotify:track:') || item.uri.startsWith('spotify:local:'),
-    titel: item.name || m.title || '', kuenstler: (item.artists || []).map(a => a.name).filter(Boolean), album: item.album?.name || m.album_title || '',
+    uri: item.uri, id: item.uri.split(':')[2], istLied: lokal || item.uri.startsWith('spotify:track:'),
+    titel: lokal ? name.replace(/^0\d[ ._-]+/, '') : name, // Dateien heißen oft "01 Titel"
+    kuenstler: (item.artists || [item.show || {}]).map(a => a.name).filter(Boolean), album: item.album?.name || m.album_title || '',
     dauer: item.duration?.milliseconds || +m.duration || 0, bild: bildUrl(item.images?.at(-1)?.url || m.image_xlarge_url || m.image_url),
     canvas: m['canvas.fileId'] ? { fileId: m['canvas.fileId'], type: m['canvas.type'], url: m['canvas.url'] } : undefined,
   };

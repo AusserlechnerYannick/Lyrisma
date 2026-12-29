@@ -111,3 +111,14 @@ test('Genius nur mit Schlüssel und nur, wenn sonst nichts da ist', async () => 
   assert.equal(r.quelle, 'Genius');
   assert.equal(r.zeilen[0].text, 'Nur ein Satz');
 });
+
+test('Lokale Datei ohne Interpret: Titel plus genaue Länge, Genius wird nicht geraten', async () => {
+  const l = { uri: 'spotify:local:::Probe:185', istLied: true, titel: 'Probe', kuenstler: [], album: '', dauer: 185000 };
+  assert.ok(L.passt(l, 'Probe', 'Irgendwer', 186)); assert.ok(!L.passt(l, 'Probe', 'Irgendwer', 188)); assert.ok(!L.passt(l, 'Andere', 'Irgendwer', 185));
+  assert.ok(L.passt({ ...l, kuenstler: ['Irgendwer'] }, 'Probe', 'Irgendwer', 188));
+  antworten.clear(); abgefragt.length = 0; L.lyricsLager.clear(); E.geniusSchluessel = 'x';
+  antworten.set('lrclib.net/api/search', [{ trackName: 'Probe', artistName: 'Falsch', duration: 201, syncedLyrics: '[00:01.00] falsch' }, { trackName: 'Probe', artistName: 'Richtig', duration: 185, syncedLyrics: '[00:01.00] richtig erfunden' }]);
+  const r = await L.lyricsFuer(l); E.geniusSchluessel = '';
+  assert.equal(r.zeilen[0].text, 'richtig erfunden');
+  assert.ok(!abgefragt.some(u => u.includes('api/get') || u.includes('artist_name') || u.includes('genius')), abgefragt.join('\n'));
+});

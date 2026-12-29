@@ -1,12 +1,25 @@
 // Cover, Canvas-Video und Beat-Daten laden
 async function ladeCover(url) {
   const laden = async (u, opt) => createImageBitmap(await hole(u).then(r => r.blob()), opt);
+  if (!url.startsWith('https:')) throw new Error('nicht erreichbar'); // Bilder lokaler Dateien gibt Spotify nicht heraus
   const klein = await laden(url);
-  const flaeche = new OffscreenCanvas(44, 44).getContext('2d', { willReadFrequently: true });
-  flaeche.drawImage(klein, 0, 0, 44, 44);
   // Spotify hält viele Cover auch in Originalgröße vor
   const gross = /ab67616d0000b273/.test(url) ? laden(url.replace('ab67616d0000b273', 'ab67616d000082c1'), { resizeWidth: 1400, resizeHeight: 1400, resizeQuality: 'high' }).catch(() => null) : Promise.resolve(null);
-  return { klein, gross, farben: farbenAus(flaeche.getImageData(0, 0, 44, 44).data) };
+  return { url, klein, gross, farben: farbenVon(klein) };
+}
+function farbenVon(bild) {
+  const x = new OffscreenCanvas(44, 44).getContext('2d', { willReadFrequently: true });
+  x.drawImage(bild, 0, 0, 44, 44);
+  return farbenAus(x.getImageData(0, 0, 44, 44).data);
+}
+// Ohne Cover: Schallplatte auf einem Farbverlauf, jedes Album in seiner eigenen Farbe
+async function ohneCover(l) {
+  const c = el('canvas'), x = c.getContext('2d'); c.width = c.height = 640;
+  const h = [...(l.album || l.titel)].reduce((s, z) => (s * 31 + z.codePointAt(0)) % 360, 7), v = x.createLinearGradient(0, 0, 640, 640);
+  v.addColorStop(0, `hsl(${h} 48% 40%)`); v.addColorStop(1, `hsl(${h + 50} 54% 12%)`);
+  x.fillStyle = v; x.fillRect(0, 0, 640, 640);
+  x.translate(96, 96); x.scale(1.75, 1.75); x.fillStyle = 'rgb(255 255 255 / .2)'; x.fill(new Path2D(SYMBOLE['vinyl-record']));
+  return { url: c.toDataURL('image/jpeg'), klein: await createImageBitmap(c), farben: farbenVon(c) };
 }
 
 async function canvasInfo(l) {

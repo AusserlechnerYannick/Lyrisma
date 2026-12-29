@@ -1,0 +1,11 @@
+Glasklang für Spotify (Linux)
+
+1. Spotify einmal öffnen und anmelden.
+2. Im Terminal in diesem Ordner:  ./install.sh
+3. Spotify neu starten. Öffnen: Funkel-Symbol unten rechts in der Leiste oder Alt+G.
+
+Nach einem Spotify-Update: ./install.sh noch einmal starten.
+Entfernen: ./entfernen.sh
+
+Lyrics von Genius: kostenlosen Schlüssel von https://genius.com/api-clients
+in den Einstellungen der Anzeige eintragen.
