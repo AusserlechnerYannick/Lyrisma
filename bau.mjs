@@ -1,4 +1,4 @@
-// Baut dist/glasklang.js aus src/. Aufruf: node bau.mjs
+// Baut dist/lyrisma.js aus src/. Aufruf: node bau.mjs
 import fs from 'node:fs';
 const lies = (n, art = 'utf8') => fs.readFileSync(new URL(`src/${n}`, import.meta.url), art);
 const { version } = JSON.parse(fs.readFileSync(new URL('package.json', import.meta.url)));
@@ -6,7 +6,7 @@ const module = ['kern', 'lyrics', 'farben', 'medien', 'grafik', 'woerter', 'wort
 const teile = (...namen) => namen.map(n => `// ---- ${n}.js\n${lies(`${n}.js`)}`).join('\n');
 const werte = { VERSION: version, SYMBOLE: lies('symbole.json').trim(), SCHRIFT: lies('inter.woff2', 'base64'), STIL: JSON.stringify(lies('stil.css')), THEMA: JSON.stringify(lies('thema.css')) };
 const setzeEin = (code, android) => code.replace(/__(VERSION|SYMBOLE|SCHRIFT|STIL|THEMA|ANDROID)__/g, (_, k) => (k === 'ANDROID' ? android : werte[k]));
-const kopf = `// NAME: Glasklang
+const kopf = `// NAME: Lyrisma
 // AUTHOR: AusserlechnerYannick
 // VERSION: ${version}
 // DESCRIPTION: Vollbild-Anzeige mit bewegtem Cover, animierten Lyrics und Liquid-Glass-Look für Spotify.
@@ -29,5 +29,5 @@ for (const c of [code, app]) new Function(c); // Syntaxprüfung
 fs.mkdirSync(new URL('dist/android', import.meta.url), { recursive: true });
 fs.writeFileSync(new URL('dist/android/app.js', import.meta.url), app);
 fs.copyFileSync(new URL('android/web/index.html', import.meta.url), new URL('dist/android/index.html', import.meta.url));
-fs.writeFileSync(new URL('dist/glasklang.js', import.meta.url), code);
-console.log(`dist/glasklang.js ${version}, ${(code.length / 1024).toFixed(0)} KB`);
+fs.writeFileSync(new URL('dist/lyrisma.js', import.meta.url), code);
+console.log(`dist/lyrisma.js ${version}, ${(code.length / 1024).toFixed(0)} KB`);

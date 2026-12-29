@@ -17,6 +17,6 @@ find java -name '*.java' -print0 | xargs -0 javac -Xlint:-options -Xlint:depreca
 find "$bau/klassen" -name '*.class' -print0 | xargs -0 "$w/d8" --release --min-api 29 --lib "$rahmen" --output "$bau"
 (cd "$bau" && zip -q roh.apk classes.dex)
 "$w/zipalign" -f 4 "$bau/roh.apk" "$bau/fertig.apk"
-ziel="../dist/Glasklang-$version-Android$([ "${1:-}" = --test ] && echo -test || true).apk"
+ziel="../dist/Lyrisma-$version-Android$([ "${1:-}" = --test ] && echo -test || true).apk"
 "$w/apksigner" sign --ks "$schluessel" --ks-pass "file:$schluessel.pass" --out "$ziel" "$bau/fertig.apk"
 rm -f "$ziel.idsig"; ls -l "$ziel"

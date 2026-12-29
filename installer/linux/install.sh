@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Baut Glasklang über Spicetify in Spotify ein. Nach einem Spotify-Update einfach erneut starten.
+# Baut Lyrisma über Spicetify in Spotify ein. Nach einem Spotify-Update einfach erneut starten.
 set -u
 hier=$(cd "$(dirname "$0")" && pwd)
 sag() { printf '\n\033[1;36m%s\033[0m\n' "$*"; }
 raus() { printf '\n\033[1;31m%s\033[0m\n' "$*" >&2; exit 1; }
 
 [ "$(id -u)" != 0 ] || raus "Bitte ohne sudo starten. Falls nötig, fragt das Skript selbst nach dem Passwort."
-[ -f "$hier/glasklang.js" ] || raus "glasklang.js fehlt. Bitte das ganze Archiv entpacken und install.sh darin starten."
+[ -f "$hier/lyrisma.js" ] || raus "lyrisma.js fehlt. Bitte das ganze Archiv entpacken und install.sh darin starten."
 
 PATH="$PATH:$HOME/.spicetify"
 if ! command -v spicetify >/dev/null; then
@@ -28,11 +28,11 @@ if [ ! -w "$spotify" ] || [ ! -w "$spotify/Apps" ]; then
   sudo chown "$(id -un)" "$spotify" && sudo chown -R "$(id -un)" "$spotify/Apps" || raus "Ohne Schreibrecht geht es nicht."
 fi
 
-sag "Baue Glasklang in Spotify ein …"
-mkdir -p "$daten/Extensions" && cp "$hier/glasklang.js" "$daten/Extensions/glasklang.js" || raus "Konnte nicht nach $daten/Extensions kopieren."
+sag "Baue Lyrisma in Spotify ein …"
+mkdir -p "$daten/Extensions" && cp "$hier/lyrisma.js" "$daten/Extensions/lyrisma.js" || raus "Konnte nicht nach $daten/Extensions kopieren."
 protokoll=$(mktemp); trap 'rm -f "$protokoll"' EXIT
 # "backup apply" klappt bei frischem oder aktualisiertem Spotify, "apply" bei einem, das schon angepasst ist
-{ spicetify config extensions glasklang.js && { spicetify -n backup apply || spicetify -n apply; }; } </dev/null >"$protokoll" 2>&1 \
+{ spicetify config extensions lyrisma.js && { spicetify -n backup apply || spicetify -n apply; }; } </dev/null >"$protokoll" 2>&1 \
   || { cat "$protokoll"; raus "Spicetify meldet einen Fehler, siehe oben."; }
 
 sag "Fertig."

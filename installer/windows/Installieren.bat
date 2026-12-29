@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Glasklang
+title Lyrisma
 if not exist "%~dp0install.ps1" (
   echo Bitte die ZIP-Datei zuerst ganz entpacken: Rechtsklick, "Alle extrahieren".
   pause

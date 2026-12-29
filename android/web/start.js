@@ -9,7 +9,7 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; -webki
 .gk .gk-start button { padding: 14px 26px; border-radius: 99px; background: #fff; color: #000; font-weight: 700; }
 .gk .gk-start button.leise { background: rgb(255 255 255 / .13); color: #fff; }
 `;
-stil.textContent = `@font-face{font-family:"Glasklang Inter";font-weight:400 900;src:url(data:font/woff2;base64,__SCHRIFT__) format("woff2")}\n${css}`;
+stil.textContent = `@font-face{font-family:"Lyrisma Inter";font-weight:400 900;src:url(data:font/woff2;base64,__SCHRIFT__) format("woff2")}\n${css}`;
 document.head.append(stil); document.body.append(linsen);
 thema.wende = thema.cover = () => {}; // ein Spotify zum Umfärben gibt es hier nicht
 buehne.baue(); einstellungen.baue();

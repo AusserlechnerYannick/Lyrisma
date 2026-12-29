@@ -1,4 +1,4 @@
-Glasklang für Spotify (Windows)
+Lyrisma für Spotify (Windows)
 
 1. Diese ZIP-Datei zuerst ganz entpacken (Rechtsklick, "Alle extrahieren").
 2. Spotify einmal öffnen und anmelden. Es muss von spotify.com stammen, nicht aus dem Microsoft Store.

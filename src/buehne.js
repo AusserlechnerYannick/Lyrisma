@@ -5,7 +5,7 @@ let aktuell = null;
 const buehne = {
   offen: false, spielt: false, lyr: null, quelleText: '',
   baue() {
-    const w = this.w = el('div', 'gk'); w.hidden = true; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Glasklang'); w.setAttribute('aria-modal', 'true'); w.tabIndex = -1;
+    const w = this.w = el('div', 'gk'); w.hidden = true; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Lyrisma'); w.setAttribute('aria-modal', 'true'); w.tabIndex = -1;
     this.bild = el('canvas', 'gk-bild'); this.randFl = el('canvas', 'gk-rand');
     this.rahmen = el('div', 'gk-rahmen');
     this.uhr = el('div', 'gk-uhr'); this.uhr.append(this.datum = el('div', 'gk-datum'), this.stunde = el('div', 'gk-stunde'));
@@ -82,7 +82,7 @@ const buehne = {
   },
   oeffne() {
     if (this.offen) return;
-    try { this.grafik(); } catch (e) { S.showNotification(`Glasklang: Grafik nicht verfügbar (${e.message})`, true); return; }
+    try { this.grafik(); } catch (e) { S.showNotification(`Lyrisma: Grafik nicht verfügbar (${e.message})`, true); return; }
     this.offen = true; this.w.hidden = false; this.voll = false;
     this.vorherFokus = document.activeElement; this.w.focus();
     setTimeout(() => this.dahinter(this.offen), 600); // erst nach dem Einblenden, kostet kurz Rechenzeit
@@ -126,7 +126,7 @@ const buehne = {
     if (gilt() && this.offen) this.ladeVideo(l, ab.signal);
   },
   async cover(l, gilt) {
-    const c = await ladeCover(l.bild, l.uri).catch(e => { console.debug('[Glasklang] Cover', e.message); return ohneCover(l); });
+    const c = await ladeCover(l.bild, l.uri).catch(e => { console.debug('[Lyrisma] Cover', e.message); return ohneCover(l); });
     if (!gilt()) return;
     this.farben = c.farben; this.motiv = { bild: c.klein }; this.wende(); thema.cover(c.url, c.farben.hell);
     if (this.offen) this.motivZeigen();
@@ -153,7 +153,7 @@ const buehne = {
     if (!E.canvas || this.motiv?.video || this.laedt === l.uri) return;
     this.laedt = l.uri;
     ladeCanvas(l, signal).then(v => { if (!v || signal.aborted) return; this.motiv = { ...this.motiv, video: v }; if (this.offen) this.gb.zeige(v); })
-      .catch(e => { if (!signal.aborted) console.debug('[Glasklang] Canvas', e.message); }).finally(() => { if (this.laedt === l.uri) this.laedt = null; });
+      .catch(e => { if (!signal.aborted) console.debug('[Lyrisma] Canvas', e.message); }).finally(() => { if (this.laedt === l.uri) this.laedt = null; });
   },
   setzeLyrics() {
     const mit = this.lyr && this.lyr.zeilen.length, liste = E.stil === 'liste' || this.lyr?.art === 'ohne';
@@ -175,7 +175,7 @@ const buehne = {
     w.setProperty('--gk-akzent', hex(f.akzent)); w.setProperty('--gk-farbe1', hex(f.rand1)); w.setProperty('--gk-farbe2', hex(f.rand2));
     const s = this.w.style;
     s.setProperty('--text', text); s.setProperty('--gr', E.groesse / 100); s.setProperty('--dicke', E.dicke);
-    s.setProperty('--schrift', { inter: '"Glasklang Inter"', spotify: 'var(--encore-title-font-stack, SpotifyMixUITitle)', serife: 'ui-serif, "Iowan Old Style", Georgia, "Noto Serif", serif', mono: 'ui-monospace, "JetBrains Mono", Consolas, monospace' }[E.schrift]);
+    s.setProperty('--schrift', { inter: '"Lyrisma Inter"', spotify: 'var(--encore-title-font-stack, SpotifyMixUITitle)', serife: 'ui-serif, "Iowan Old Style", Georgia, "Noto Serif", serif', mono: 'ui-monospace, "JetBrains Mono", Consolas, monospace' }[E.schrift]);
     this.w.dataset.position = E.position;
     this.lyKnopf.classList.toggle('an', E.lyricsAn);
     this.uhr.hidden = !E.uhr;

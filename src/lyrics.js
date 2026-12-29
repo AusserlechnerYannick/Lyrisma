@@ -159,7 +159,7 @@ const lyricsLager = new Map();
 async function sucheLyrics(l) {
   let gestoert = false;
   const frage = name => (E[name] ? QUELLEN[name](l).then(r => r && { ...r, quelle: NAMEN[name] }) : Promise.resolve(null))
-    .catch(e => { console.debug('[Glasklang]', NAMEN[name], e.message); gestoert ||= !e.message.startsWith('404'); return null; });
+    .catch(e => { console.debug('[Lyrisma]', NAMEN[name], e.message); gestoert ||= !e.message.startsWith('404'); return null; });
   const [sp, lib, red] = await Promise.all([frage('spotify'), frage('lrclib'), frage('lrcred')]);
   const wahl = [sp, ...[lib, red].map(x => (x?.art === 'wort' && sp?.art === 'zeile' ? gleicheAn(x, sp) : x))].filter(Boolean).sort((a, b) => RANG[b.art] - RANG[a.art]);
   if (wahl[0] && wahl[0].art !== 'ohne') return wahl[0];

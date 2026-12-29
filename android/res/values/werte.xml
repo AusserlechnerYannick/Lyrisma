@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="name">Glasklang</string>
+  <string name="name">Lyrisma</string>
   <style name="Schwarz" parent="android:Theme.Material.NoActionBar">
     <item name="android:windowBackground">@android:color/black</item>
   </style>

@@ -1,6 +1,6 @@
 {
-  "name": "glasklang",
-  "version": "1.1.0",
+  "name": "lyrisma",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "scripts": { "build": "node bau.mjs", "test": "node --test test/" }

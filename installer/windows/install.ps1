@@ -1,4 +1,4 @@
-﻿# Baut Glasklang über Spicetify in Spotify ein (oder mit -Entfernen wieder aus).
+﻿# Baut Lyrisma über Spicetify in Spotify ein (oder mit -Entfernen wieder aus).
 # Nach einem Spotify-Update einfach erneut starten. Läuft ab Windows PowerShell 5.1.
 param([switch]$Entfernen)
 $ErrorActionPreference = 'Stop'
@@ -42,7 +42,7 @@ elseif (-not (Test-Path -LiteralPath "$spotify\Spotify.exe")) {
   Raus "Spotify nicht gefunden. Bitte von https://www.spotify.com/download/windows/ installieren, einmal öffnen, anmelden und dann hier erneut starten."
 }
 else {
-  if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'glasklang.js'))) { Raus 'glasklang.js fehlt. Bitte die ZIP-Datei zuerst ganz entpacken und Installieren.bat im entpackten Ordner starten.' }
+  if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'lyrisma.js'))) { Raus 'lyrisma.js fehlt. Bitte die ZIP-Datei zuerst ganz entpacken und Installieren.bat im entpackten Ordner starten.' }
   if (-not (Test-Path -LiteralPath "$env:APPDATA\Spotify\prefs") -and -not $anders) { Raus 'Bitte Spotify einmal öffnen, anmelden und dann hier erneut starten.' }
   if (-not $spicetify) {
     Sag 'Spicetify fehlt. Dieses Programm bringt Erweiterungen in Spotify (https://spicetify.app).'
@@ -57,22 +57,22 @@ $lief = @(Get-Process Spotify -ErrorAction SilentlyContinue).Count -gt 0
 if ($lief) { Sag 'Spotify wird kurz geschlossen und danach wieder geöffnet.'; Get-Process Spotify -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Seconds 2 }
 
 $daten = "$(& $spicetify path userdata | Select-Object -Last 1)".Trim()
-$datei = Join-Path $daten 'Extensions\glasklang.js'
+$datei = Join-Path $daten 'Extensions\lyrisma.js'
 if ($Entfernen) {
-  Sag 'Nehme Glasklang aus Spotify heraus ...'
-  $ok = Spice 'config', 'extensions', 'glasklang.js-'
+  Sag 'Nehme Lyrisma aus Spotify heraus ...'
+  $ok = Spice 'config', 'extensions', 'lyrisma.js-'
   if (Test-Path -LiteralPath $datei) { Remove-Item -LiteralPath $datei }
 }
 else {
-  Sag 'Baue Glasklang in Spotify ein ...'
+  Sag 'Baue Lyrisma in Spotify ein ...'
   New-Item -ItemType Directory -Force -Path (Split-Path $datei) | Out-Null
-  Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'glasklang.js') -Destination $datei -Force
-  $ok = Spice 'config', 'extensions', 'glasklang.js'
+  Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'lyrisma.js') -Destination $datei -Force
+  $ok = Spice 'config', 'extensions', 'lyrisma.js'
 }
 # "backup apply" klappt bei frischem oder aktualisiertem Spotify, "apply" bei einem, das schon angepasst ist
 if ($ok) { $ok = Spice '-n', 'backup', 'apply'; if (-not $ok) { $ok = Spice '-n', 'apply' } }
 if (-not $ok) { Write-Host $protokoll; Raus 'Spicetify meldet einen Fehler, siehe oben.' }
 
 if ($lief) { Start-Process -FilePath "$spotify\Spotify.exe" }
-if ($Entfernen) { Sag 'Glasklang ist entfernt.' }
+if ($Entfernen) { Sag 'Lyrisma ist entfernt.' }
 else { Sag 'Fertig.'; Write-Host 'Öffnen: Funkel-Symbol unten rechts in der Spotify-Leiste oder Alt+G.' }

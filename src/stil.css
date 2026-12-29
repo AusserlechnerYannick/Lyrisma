@@ -1,4 +1,4 @@
-.gk { --e: min(1vh, .68vw); --weich: cubic-bezier(.2, .9, .25, 1); position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: #000; color: #fff; font-family: "Glasklang Inter", var(--font-family, sans-serif); font-weight: 600; user-select: none; -webkit-app-region: no-drag; opacity: 0; transition: opacity .4s; }
+.gk { --e: min(1vh, .68vw); --weich: cubic-bezier(.2, .9, .25, 1); position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: #000; color: #fff; font-family: "Lyrisma Inter", var(--font-family, sans-serif); font-weight: 600; user-select: none; -webkit-app-region: no-drag; opacity: 0; transition: opacity .4s; }
 .gk.offen { opacity: 1; }
 .gk:focus { outline: none; }
 .gk[hidden], .gk [hidden] { display: none !important; }
@@ -133,7 +133,7 @@
 /* Einstellungen */
 /* Unter Windows liegen im Fenster oben rechts die Fensterknöpfe über der Seite */
 html.spotify__os--is-windows:not(:fullscreen) .gk .gk-ein { top: 60px; }
-.gk-ein { position: absolute; z-index: 6; inset: 18px 18px 18px auto; width: min(384px, calc(100vw - 36px)); display: flex; flex-direction: column; border-radius: 30px; background: rgb(24 24 30 / .5); font-family: "Glasklang Inter", sans-serif; font-size: 14px; font-weight: 500; letter-spacing: -.006em; opacity: 0; transform: translateX(110%) scale(.96); transform-origin: 100% 100%; transition: transform .55s var(--weich), opacity .3s; }
+.gk-ein { position: absolute; z-index: 6; inset: 18px 18px 18px auto; width: min(384px, calc(100vw - 36px)); display: flex; flex-direction: column; border-radius: 30px; background: rgb(24 24 30 / .5); font-family: "Lyrisma Inter", sans-serif; font-size: 14px; font-weight: 500; letter-spacing: -.006em; opacity: 0; transform: translateX(110%) scale(.96); transform-origin: 100% 100%; transition: transform .55s var(--weich), opacity .3s; }
 .gk-ein.offen { opacity: 1; transform: none; }
 .gk.mitein :is(.gk-text, .gk-uhr, .gk-fuss, .gk-zettel) { right: min(402px, 40vw); }
 .gk-einkopf { display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 10px 24px; }

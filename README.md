@@ -1,4 +1,4 @@
-# Glasklang
+# Lyrisma
 
 Erweiterung für die Spotify-App am PC (Linux und Windows) und eine eigene App für Android. Am PC öffnet ein Klick in der Spotify-Leiste eine Vollbild-Anzeige mit bewegtem Albumcover oder Canvas-Video, animierten Lyrics und einem Leuchtrand im Takt. Dazu bekommt ganz Spotify einen Look aus dunklem Glas in den Farben des Albums, abschaltbar in den Einstellungen.
 
@@ -6,9 +6,9 @@ Erweiterung für die Spotify-App am PC (Linux und Windows) und eine eigene App f
 
 Alle Pakete liegen unter [Releases](../../releases). Spotify muss installiert, einmal geöffnet und angemeldet sein.
 
-**Linux:** `Glasklang-…-Linux.tar.gz` entpacken und im Ordner `./install.sh` starten.
+**Linux:** `Lyrisma-…-Linux.tar.gz` entpacken und im Ordner `./install.sh` starten.
 
-**Windows:** `Glasklang-…-Windows.zip` ganz entpacken und `Installieren.bat` doppelklicken, nicht als Administrator. Meldet Windows „Der Computer wurde durch Windows geschützt“: auf „Weitere Informationen“ und „Trotzdem ausführen“ klicken. Spotify muss von [spotify.com](https://www.spotify.com/download/windows/) stammen, nicht aus dem Microsoft Store.
+**Windows:** `Lyrisma-…-Windows.zip` ganz entpacken und `Installieren.bat` doppelklicken, nicht als Administrator. Meldet Windows „Der Computer wurde durch Windows geschützt“: auf „Weitere Informationen“ und „Trotzdem ausführen“ klicken. Spotify muss von [spotify.com](https://www.spotify.com/download/windows/) stammen, nicht aus dem Microsoft Store.
 
 Der Installer nutzt [Spicetify](https://spicetify.app). Fehlt es, bietet er an, es mit dem offiziellen Skript zu holen.
 
@@ -18,7 +18,7 @@ Der Installer nutzt [Spicetify](https://spicetify.app). Fehlt es, bietet er an, 
 
 ## Android
 
-`Glasklang-…-Android.apk` am Handy öffnen und installieren (ab Android 10). Beim ersten Start „Zugriff erlauben“ tippen und den Schalter einschalten. Android nennt das „Benachrichtigungszugriff“, nur darüber erfährt eine App, was Spotify gerade spielt. Benachrichtigungen liest die App nicht.
+`Lyrisma-…-Android.apk` am Handy öffnen und installieren (ab Android 10). Beim ersten Start „Zugriff erlauben“ tippen und den Schalter einschalten. Android nennt das „Benachrichtigungszugriff“, nur darüber erfährt eine App, was Spotify gerade spielt. Benachrichtigungen liest die App nicht.
 
 - **Installation blockiert (Samsung):** Einstellungen → Sicherheit und Datenschutz → Automatischer Blocker kurz ausschalten.
 - **Schalter grau:** App-Info öffnen, oben rechts auf ⋮, dann „Eingeschränkte Einstellungen zulassen“.
@@ -62,7 +62,7 @@ Getestet mit Spicetify 2.46.7 und Spotify 1.3.12 (Linux). Der Windows-Installer 
 Braucht nur Node.js, keine Pakete.
 
 ```sh
-node bau.mjs         # dist/glasklang.js
+node bau.mjs         # dist/lyrisma.js
 node --test test/    # Tests
 ./pakete.sh          # alle Pakete für die Releases
 ```

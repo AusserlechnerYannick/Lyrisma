@@ -1,7 +1,7 @@
 // Einstellungen und kleine Helfer
 const S = Spicetify;
 const VERSION = '__VERSION__';
-const SPEICHER = 'glasklang';
+const SPEICHER = 'lyrisma';
 const ANDROID = __ANDROID__; // die App läuft in einer WebView, bruecke.js spielt dort Spicetify
 const STANDARD = {
   stil: 'wort', groesse: 100, dicke: 700, schrift: 'inter', farbe: 'album', eigeneFarbe: '#ffb199', position: 'mitte', ansicht: 'voll',
@@ -14,7 +14,7 @@ const STANDARD = {
 };
 if (ANDROID) Object.assign(STANDARD, { canvas: false, vollbild: false, thema: false, spotify: false, randArt: 'ruhig' }); // gibt Spotify am Handy nicht heraus
 const E = { ...STANDARD };
-try { Object.assign(E, JSON.parse(S.LocalStorage.get(SPEICHER) || '{}')); } catch { /* kaputte Werte: Standard behalten */ }
+try { Object.assign(E, JSON.parse(S.LocalStorage.get(SPEICHER) || S.LocalStorage.get('glasklang') || '{}')); } catch { /* kaputte Werte: Standard behalten */ } // bis 1.1.0 hieß es Glasklang
 const beobachter = new Set();
 function setze(name, wert) {
   E[name] = wert;

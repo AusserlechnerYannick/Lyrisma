@@ -1,4 +1,4 @@
-Glasklang für Spotify (Linux)
+Lyrisma für Spotify (Linux)
 
 1. Spotify einmal öffnen und anmelden.
 2. Im Terminal in diesem Ordner:  ./install.sh
