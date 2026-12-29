@@ -1,0 +1,84 @@
+/* Glas-Look für das ganze Spotify. Gilt nur mit html.gk-thema (Einstellung "Spotify im Glas-Look").
+   Spotify malt fast alle Flächen mit --background-base, deshalb reichen wenige Regeln. */
+.gk-grund { display: none; }
+html.gk-thema {
+  --gk-glas: linear-gradient(165deg, rgb(255 255 255 / .1), rgb(255 255 255 / .025) 38%, rgb(255 255 255 / .05)), rgb(13 13 19 / var(--gk-deck));
+  --gk-kante: inset 0 0 0 1px rgb(255 255 255 / .09), inset 0 1px 0 rgb(255 255 255 / .2), inset 1px 0 0 rgb(255 255 255 / .05);
+  --gk-rund: 22px;
+  background: #08080c;
+}
+html.gk-thema body { background: transparent !important; }
+html.gk-thema .gk-grund { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #0c0c12; contain: strict; }
+/* Klein gemalt und groß skaliert: gleiche Unschärfe, ein Bruchteil der Rechenzeit */
+.gk-grund i { position: absolute; left: 50%; top: 50%; width: 24vmax; height: 24vmax; margin: -12vmax; background-size: cover; filter: blur(calc(var(--gk-unschaerfe) * .32)) saturate(1.7) brightness(var(--gk-hell, 1)); opacity: 0; transform: scale(5.6); transition: opacity 1.6s ease; will-change: transform, opacity; animation: gk-treibe 80s steps(800) infinite alternate; }
+.gk-grund i.da { opacity: 1; }
+.gk-grund::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(8 8 13 / .58), rgb(8 8 13 / .4) 42%, rgb(8 8 13 / .7)); }
+@keyframes gk-treibe { from { transform: scale(5.4) rotate(-7deg); } to { transform: scale(6.4) rotate(9deg) translate(2%, -2%); } }
+@media (prefers-reduced-motion: reduce) { .gk-grund i { animation: none; } }
+
+/* Farben */
+html.gk-thema, html.gk-thema.encore-dark-theme {
+  --background-base: rgb(14 14 20 / 0); --background-highlight: rgb(255 255 255 / .08); --background-press: rgb(255 255 255 / .04);
+  --background-elevated-base: rgb(255 255 255 / .085); --background-elevated-highlight: rgb(255 255 255 / .14); --background-elevated-press: rgb(255 255 255 / .06);
+  --essential-bright-accent: var(--gk-akzent); --text-bright-accent: var(--gk-akzent); --text-subdued: rgb(255 255 255 / .66); --decorative-subdued: rgb(255 255 255 / .12);
+  --spice-button: var(--gk-akzent); --spice-button-active: var(--gk-akzent);
+}
+html.gk-thema .encore-bright-accent-set {
+  --background-base: var(--gk-akzent); --background-highlight: color-mix(in oklab, var(--gk-akzent) 86%, #fff); --background-press: color-mix(in oklab, var(--gk-akzent) 88%, #000);
+  --background-elevated-base: var(--background-highlight); --background-tinted-base: var(--gk-akzent); --background-tinted-highlight: var(--background-highlight);
+}
+
+/* Aufteilung: Bibliothek und rechte Spalte schweben, der Inhalt läuft hinter die Leiste */
+html.gk-thema .Root__top-container { background: transparent; --panel-gap: 10px; }
+html.gk-thema .Root__globalNav { background: transparent; }
+html.gk-thema.fullscreen .Root__globalNav { visibility: hidden; }
+html.gk-thema .Root__main-view { background: transparent; border-radius: var(--gk-rund) var(--gk-rund) 0 0; grid-row: main-view-start / now-playing-bar-end; margin-bottom: calc(var(--panel-gap) * -1); }
+html.gk-thema .Root__main-view main > * { padding-bottom: 104px; }
+html.gk-thema .Root__main-view > div > .os-scrollbar-vertical, html.gk-thema .Root__main-view .main-view-container__scroll-node > .os-scrollbar-vertical { bottom: 92px !important; }
+html.gk-thema .Root__nav-bar, html.gk-thema .Root__right-sidebar > .Root__right-sidebar-peek { background: var(--gk-glas); border-radius: var(--gk-rund); box-shadow: 0 14px 44px rgb(0 0 0 / .3); }
+html.gk-thema .Root__nav-bar > .main-yourLibraryX-library, html.gk-thema .Root__right-sidebar-peek > * { border-radius: var(--gk-rund); overflow: hidden; }
+html.gk-thema .Root__nav-bar::after, html.gk-thema .Root__right-sidebar-peek::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--gk-kante); pointer-events: none; z-index: 5; }
+html.gk-breit .Root__nav-bar, html.gk-breit .Root__right-sidebar { grid-row: main-view-start / now-playing-bar-end; }
+
+/* Leiste als schwebende Pille aus Glas (Brechung kommt aus glas.js) */
+html.gk-thema .Root__now-playing-bar { background: linear-gradient(rgb(255 255 255 / .12), rgb(255 255 255 / .04)), rgb(16 16 22 / .38); border-radius: 44px; margin: 0; padding: 2px 16px; position: relative; box-shadow: var(--gk-kante), 0 16px 50px rgb(0 0 0 / .45); }
+html.gk-breit .Root__now-playing-bar { grid-column: main-view; }
+html.gk-thema .main-nowPlayingBar-container > .main-nowPlayingBar-nowPlayingBar ~ div { position: absolute; bottom: calc(100% + 8px); right: 28px; width: auto; height: auto; padding: 5px 14px; border-radius: 99px; box-shadow: 0 6px 20px rgb(0 0 0 / .35); }
+html.gk-thema .Root__now-playing-bar .cover-art, html.gk-thema .Root__now-playing-bar .cover-art-image { border-radius: 12px; }
+#gk-knopf { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 8px; background: none; border: 0; border-radius: 50%; color: var(--text-subdued, #b3b3b3); cursor: pointer; }
+#gk-knopf:hover { color: var(--text-base, #fff); transform: scale(1.06); }
+#gk-knopf:focus-visible { outline: 2px solid var(--text-base, #fff); }
+
+/* Kopfbereiche: keine Farbflächen, klebende Zeilen aus Milchglas */
+html.gk-thema .Root__main-view main [style*="--background-base"]:empty, html.gk-thema .Root__main-view main > div > [style*="background-color"]:empty:first-child { background: none !important; }
+html.gk-thema .main-topBar-background, html.gk-thema .main-trackList-trackListHeaderStuck, html.gk-thema .Root__main-view main > div > div > [style*="--background-base"]:empty:first-child { background: rgb(18 18 25 / .42) !important; backdrop-filter: blur(26px) saturate(1.6); }
+html.gk-thema .main-topBar-background::after { background: none; }
+html.gk-thema .main-topBar-background { border-radius: var(--gk-rund) var(--gk-rund) 0 0; }
+
+/* Kacheln */
+html.gk-thema .main-globalNav-searchInputContainer input { background: rgb(255 255 255 / .09) !important; box-shadow: var(--gk-kante) !important; }
+html.gk-thema .view-homeShortcutsGrid-shortcut { border-radius: 14px; background: rgb(255 255 255 / .075); box-shadow: var(--gk-kante); overflow: hidden; }
+html.gk-thema .main-cardImage-imageWrapper:not(.main-cardImage-circular), html.gk-thema .main-cardImage-imageWrapper:not(.main-cardImage-circular) img { border-radius: 14px; }
+html.gk-thema .Root__right-sidebar-peek * { --section-border-radius: 16px !important; }
+html.gk-thema .search-searchCategory-contentArea { --carousel-start-chevron-gradient: transparent !important; --carousel-end-chevron-gradient: transparent !important; --chevrons-button-color: rgb(52 52 62 / .72); --chevrons-button-hover-color: rgb(78 78 92 / .85); --chevrons-button-backdrop-filter: blur(16px) saturate(1.6); }
+html.gk-thema .view-homeShortcutsGrid-equaliserImage, html.gk-thema .main-trackList-playingIcon { filter: grayscale(1) brightness(1.8); }
+/* Canvas-Video in der rechten Spalte läuft weich aus statt mit harter Kante */
+html.gk-thema .Root__right-sidebar-peek aside [style*="opacity"] > div:has(video) { mask-image: linear-gradient(#000 74%, transparent 97%); }
+/* Lyrics-Seite von Spotify ohne Vollfarbe */
+html.gk-thema .Root__main-view [style*="--lyrics-color-background"] { --lyrics-color-background: transparent !important; }
+/* Künstlerbild: unten weich auslaufend, beim Scrollen ausblenden (--scroll liefert Spotify, 0 bis 1) */
+html.gk-thema .before-scroll-node > div > div { mask-image: linear-gradient(#000 38%, transparent 86%); opacity: calc(1 - var(--scroll, 0) * 1.5); }
+html.gk-thema .before-scroll-node > [style*="background-color"] { background: none !important; }
+
+/* Menüs, Dialoge und Hinweise */
+html.gk-thema [data-tippy-root] [role="menu"], html.gk-thema .GenericModal > div {
+  --background-elevated-base: transparent; --background-elevated-highlight: rgb(255 255 255 / .12);
+  background: linear-gradient(165deg, rgb(255 255 255 / .13), rgb(255 255 255 / .03) 45%), rgb(26 26 34 / .55) !important; backdrop-filter: blur(30px) saturate(1.8);
+  filter: none; border-radius: 16px; box-shadow: var(--gk-kante), 0 18px 60px rgb(0 0 0 / .5) !important;
+}
+html.gk-thema .GenericModal__overlay { background: rgb(6 6 10 / .5); }
+html.gk-thema [role="tooltip"] { border-radius: 10px; }
+
+/* Fest eingebautes Spotify-Grün auf die Albumfarbe umstellen */
+html.gk-thema label > input[type="checkbox"]:checked ~ span { background-color: var(--gk-farbe1) !important; }
+html.gk-thema .Root__now-playing-bar * { --toggle-button-active-color: var(--gk-akzent) !important; --toggle-button-active-no-indicator-color: var(--gk-akzent) !important; --toggle-button-active-no-indicator-hover-color: var(--gk-akzent) !important; --toggle-button-active-no-indicator-pressed-color: var(--gk-akzent) !important; --toggle-button-active-no-indicator-pressed-hover-color: var(--gk-akzent) !important; }

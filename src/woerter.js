@@ -1,0 +1,27 @@
+// Welche Wörter bekommen ein Symbol (Englisch und Deutsch)
+const WORTSYMBOLE = new Map(Object.entries({
+  heart: 'heart love loving lover herz liebe lieb lieben liebst verliebt', 'heart-break': 'heartbreak heartbroken pain hurt schmerz schmerzen herzschmerz',
+  money: 'money cash bands racks geld kohle scheine patte para', 'currency-dollar': 'dollar buck', coins: 'coin cent münze',
+  camera: 'camera photo picture kamera foto', 'device-mobile': 'iphone cellphone handy smartphone', phone: 'phone call called calling telefon anruf',
+  fire: 'fire flame burn burning lit hell feuer flamme brennt brennen hölle', star: 'star superstar stern', moon: 'night tonight nacht nächte', 'moon-stars': 'moon midnight dream dreaming mond mitternacht traum träume',
+  sun: 'sun sunshine sunlight summer sonne sommer', 'sun-horizon': 'sunset sunrise morning dawn', cloud: 'cloud sky wolke', 'cloud-rain': 'rain raining rainy regen regnet', 'cloud-lightning': 'storm thunder sturm donner',
+  lightning: 'lightning electric power energy blitz energie strom', snowflake: 'snow cold ice icy frozen freeze winter schnee kalt eis', drop: 'water tear drip cry crying sweat wasser träne tropfen weinen schweiß',
+  waves: 'ocean sea wave swim meer welle', wind: 'wind breathe breath air luft atmen atem', rainbow: 'rainbow regenbogen', car: 'car whip driving drive auto fahren benz mercedes bmw audi lambo ferrari porsche',
+  airplane: 'plane fly flying flight jet airport flugzeug fliegen flughafen', train: 'train zug', boat: 'boat ship yacht boot schiff', motorcycle: 'motorcycle motorrad', 'rocket-launch': 'rocket rakete', planet: 'space galaxy planet universe weltall',
+  house: 'home house crib zuhause haus', buildings: 'city town stadt', 'globe-hemisphere-west': 'world earth welt erde', 'road-horizon': 'road street highway straße', mountains: 'mountain hill berg', 'tree-palm': 'beach island paradise strand insel paradies', tree: 'tree forest baum bäume wald',
+  flower: 'flower rose blume', crown: 'king queen crown könig königin krone', diamond: 'diamond diamant', sparkle: 'magic shine shining glow magie zauber', confetti: 'party celebrate feiern', gift: 'gift geschenk', cake: 'birthday cake geburtstag kuchen',
+  wine: 'wine wein', 'beer-bottle': 'beer bier', martini: 'drink drunk vodka cocktail tequila whiskey henny trinken betrunken', coffee: 'coffee kaffee', cigarette: 'smoke smoking cigarette rauchen rauch zigarette', pill: 'pill drug pille droge',
+  eyes: 'eyes augen', eye: 'eye auge', ear: 'hear listen hören ohr', hand: 'hand hände', 'hand-fist': 'fight fighting fist kampf kämpfen faust', 'hands-praying': 'pray prayer god lord beten gott amen', brain: 'mind brain thinking thoughts kopf gedanken',
+  skull: 'dead death dying tod tot sterben', ghost: 'ghost geist', smiley: 'smile happy smiling laugh lachen lächeln glücklich', 'smiley-sad': 'sad lonely traurig einsam', 'smiley-angry': 'angry hate wütend wut hass', robot: 'robot roboter', alien: 'alien',
+  'person-simple-run': 'run running rennen laufen', 'person-simple-walk': 'walk walking', users: 'friend people crew gang squad family freunde freund leute familie', cat: 'cat katze', dog: 'dog hund', bird: 'bird vogel vögel', butterfly: 'butterfly butterflies schmetterling', fish: 'fish fisch', horse: 'horse pferd',
+  clock: 'time clock minute hour second zeit uhr minuten stunde stunden sekunde', hourglass: 'wait waiting warten warte', calendar: 'today year week jahr woche', bell: 'bell glocke', 'music-notes': 'song music melody singing sing musik singen', 'disco-ball': 'dance dancing disco club tanzen tanz',
+  'speaker-high': 'loud bass sound laut', 'microphone-stage': 'mic microphone mikrofon', guitar: 'guitar gitarre', 'vinyl-record': 'record platte', radio: 'radio', television: 'tv television fernseher', 'film-strip': 'movie film scene', book: 'book story buch geschichte', envelope: 'letter message brief nachricht',
+  'chat-circle': 'talk talking words reden sprechen', key: 'key schlüssel', 'lock-key': 'lock locked', door: 'door tür', bed: 'bed sleep sleeping bett schlafen', sword: 'war battle sword krieg', bomb: 'bomb boom bombe', trophy: 'win winner winning won champion sieg', 'game-controller': 'game spiel',
+  sneaker: 'shoes sneakers jordans schuhe', dress: 'dress kleid', 'high-heel': 'heels', watch: 'rolex patek', sunglasses: 'shades sunglasses sonnenbrille', handbag: 'bag gucci prada tasche', 'police-car': 'police cops polizei bullen', church: 'church kirche', infinity: 'forever always ewig immer', compass: 'lost verloren',
+  'thermometer-hot': 'hot heat heiß hitze', heartbeat: 'heartbeat alive life leben herzschlag', footprints: 'step schritt', leaf: 'leaves autumn herbst', lightbulb: 'light idea licht idee', knife: 'knife messer', target: 'aim target ziel',
+}).flatMap(([s, w]) => w.split(' ').map(x => [x, s])));
+function wortsymbol(wort) {
+  const w = wort.toLowerCase().replace(/['’]s$/, '').replace(/[^\p{L}]/gu, '');
+  return WORTSYMBOLE.get(w) || (w.length > 3 && (WORTSYMBOLE.get(w.replace(/s$/, '')) || WORTSYMBOLE.get(w.replace(/(?:e?n|e)$/, '')))) || null;
+}
+const FUELLWOERTER = new Set('that this with your they have just like what when from will been were than them then into over some cause could would should there where about dass nicht eine einen einem einer dein mein sein wenn aber auch noch doch schon wird sind habe haben kann oder weil denn dich mich euch hier dann mehr'.split(' '));
