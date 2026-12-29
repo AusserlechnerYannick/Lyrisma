@@ -1,10 +1,10 @@
 # Glasklang
 
-Erweiterung für die Spotify-App am PC (Linux und Windows). Ein Klick in der Spotify-Leiste öffnet eine Vollbild-Anzeige mit bewegtem Albumcover oder Canvas-Video, animierten Lyrics und einem Leuchtrand im Takt. Dazu bekommt ganz Spotify einen Look aus dunklem Glas in den Farben des Albums, abschaltbar in den Einstellungen.
+Erweiterung für die Spotify-App am PC (Linux und Windows) und eine eigene App für Android. Am PC öffnet ein Klick in der Spotify-Leiste eine Vollbild-Anzeige mit bewegtem Albumcover oder Canvas-Video, animierten Lyrics und einem Leuchtrand im Takt. Dazu bekommt ganz Spotify einen Look aus dunklem Glas in den Farben des Albums, abschaltbar in den Einstellungen.
 
 ## Installieren
 
-Beide Pakete liegen unter [Releases](../../releases). Spotify muss installiert, einmal geöffnet und angemeldet sein.
+Alle Pakete liegen unter [Releases](../../releases). Spotify muss installiert, einmal geöffnet und angemeldet sein.
 
 **Linux:** `Glasklang-…-Linux.tar.gz` entpacken und im Ordner `./install.sh` starten.
 
@@ -12,9 +12,18 @@ Beide Pakete liegen unter [Releases](../../releases). Spotify muss installiert, 
 
 Der Installer nutzt [Spicetify](https://spicetify.app). Fehlt es, bietet er an, es mit dem offiziellen Skript zu holen.
 
-**Nach einem Spotify-Update** ist die Erweiterung weg. Dann den Installer einfach noch einmal starten.
+**Nach einem Spotify-Update** ist die Erweiterung am PC weg. Dann den Installer einfach noch einmal starten.
 
 **Entfernen:** `./entfernen.sh` oder `Entfernen.bat`. Spicetify und andere Erweiterungen bleiben.
+
+## Android
+
+`Glasklang-…-Android.apk` am Handy öffnen und installieren (ab Android 10). Beim ersten Start „Zugriff erlauben“ tippen und den Schalter einschalten. Android nennt das „Benachrichtigungszugriff“, nur darüber erfährt eine App, was Spotify gerade spielt. Benachrichtigungen liest die App nicht.
+
+- **Installation blockiert (Samsung):** Einstellungen → Sicherheit und Datenschutz → Automatischer Blocker kurz ausschalten.
+- **Schalter grau:** App-Info öffnen, oben rechts auf ⋮, dann „Eingeschränkte Einstellungen zulassen“.
+
+Spotify spielt normal weiter, die App zeigt und steuert es. Öffnen geht auch über eine Kachel in den Schnelleinstellungen. Anders als am PC gibt es keine Canvas-Videos, keine Lyrics direkt von Spotify, keinen Leuchtrand im Takt und keinen Glas-Look in Spotify selbst: Das lässt Spotify am Handy nicht zu.
 
 ## Bedienen
 
@@ -28,7 +37,9 @@ Der Installer nutzt [Spicetify](https://spicetify.app). Fehlt es, bietet er an, 
 
 In der Listenansicht springt ein Klick auf eine Zeile dorthin. Die Knöpfe erscheinen, sobald sich die Maus bewegt.
 
-**Einstellungen** (Knopf in der Anzeige): Stil, Größe, Dicke, Schrift, Farbe und Position der Lyrics, Zeitversatz je Song, Bewegung, Hintergrund, Uhr, Leuchtrand, Glas-Look von Spotify, Lyrics-Quellen.
+Mit **„Neben dem Cover“** stehen die Lyrics links und das Cover bleibt rechts scharf sichtbar, am Handy hochkant darüber. Umschalten: Knopf neben „Einstellungen“.
+
+**Einstellungen** (Knopf in der Anzeige): Stil, Ansicht, Größe, Dicke, Schrift, Farbe und Position der Lyrics, Zeitversatz je Song, Bewegung, Hintergrund, Uhr, Leuchtrand, Glas-Look von Spotify, Lyrics-Quellen.
 
 ## Lyrics
 
@@ -53,7 +64,9 @@ Braucht nur Node.js, keine Pakete.
 ```sh
 node bau.mjs         # dist/glasklang.js
 node --test test/    # Tests
-./pakete.sh          # beide Archive für die Releases
+./pakete.sh          # alle Pakete für die Releases
 ```
+
+Die APK baut `android/bau.sh` nur mit den Android-Werkzeugen, ohne Gradle. Sie braucht einen eigenen Schlüssel zum Unterschreiben, siehe Kopf des Skripts.
 
 Enthalten sind die Schrift [Inter](https://rsms.me/inter/) (SIL OFL 1.1) und Symbole von [Phosphor](https://phosphoricons.com) (MIT), Lizenztexte im Ordner `lizenzen`.

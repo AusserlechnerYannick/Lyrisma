@@ -7,7 +7,8 @@ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h
 `;
 const BILD = KOPF + `
 uniform sampler2D ta, tb;
-uniform vec2 mass; uniform float aa, ab, misch, zeit, karte, weich, hell, puls, energie, beweg, farbig;
+uniform vec2 mass; uniform float aa, ab, misch, zeit, karte, weich, hell, puls, energie, beweg, farbig, ga, gb, hinter;
+uniform vec2 ort;
 uniform vec3 f1, f2;
 vec3 probe(sampler2D t, vec2 q, float l){
   if(l<.3) return texture(t,q).rgb;
@@ -15,10 +16,11 @@ vec3 probe(sampler2D t, vec2 q, float l){
   for(int i=0;i<14;i++){ float w=float(i)*2.39996; s+=textureLod(t,q+vec2(cos(w),sin(w))*sqrt((float(i)+.5)/14.)*e,max(l-1.4,0.)).rgb; }
   return s/14.;
 }
-vec3 szene(sampler2D t, float a, vec2 p){
-  p.y+=.135*karte;
+vec3 szene(sampler2D t, float a, float gr, vec2 p){
+  vec3 grund=hinter>.004?probe(t,p*.5+.5+.05*vec2(n(p+zeit*.05),n(p+9.-zeit*.04)),6.8)*hinter:vec3(0);
+  p-=ort*karte;
   float hoch=a<.8?1.:0.;   // Canvas-Videos sind hochkant
-  vec2 hb=vec2(a,1.)*mix(mix(1.03,1.2,hoch),mix(.4,.47,hoch),karte)*.5;
+  vec2 hb=vec2(a,1.)*mix(mix(1.03,1.2,hoch),gr,karte)*.5;
   vec2 q=p/hb*.5;
   float b=beweg*(1.-karte);
   q*=1.-b*(.02+.016*sin(zeit*.13)+.013*puls);
@@ -32,12 +34,12 @@ vec3 szene(sampler2D t, float a, vec2 p){
   vec3 seite=x>.5?probe(t,q*vec2(.8,1.)+.5,6.6)*exp(-max(x-.7,0.)*2.1)*.5:vec3(0);
   vec3 voll=mix(seite,c,smoothstep(1.,.52,x));
   vec2 d=abs(p)-hb+.022; float sd=length(max(d,0.))+min(max(d.x,d.y),0.)-.022;
-  return mix(voll,c*smoothstep(.0012,-.0012,sd),smoothstep(.1,.9,karte));
+  return mix(voll,mix(grund,c,smoothstep(.0012,-.0012,sd)),smoothstep(.1,.9,karte));
 }
 void main(){
   vec2 p=vec2((v.x-.5)*mass.x/mass.y, v.y-.5);
   float m=smoothstep(0.,1.,misch*1.7-n(p*2.6+3.)*.7);
-  vec3 c=m>.999?szene(ta,aa,p):m<.001?szene(tb,ab,p):mix(szene(tb,ab,p),szene(ta,aa,p),m);
+  vec3 c=m>.999?szene(ta,aa,ga,p):m<.001?szene(tb,ab,gb,p):mix(szene(tb,ab,gb,p),szene(ta,aa,ga,p),m);
   c*=hell;
   c*=mix(1.-.93*smoothstep(.10,.50,p.y)-.25*smoothstep(-.3,-.5,p.y),1.,karte);
   c+=farbig*(f1*n(p*1.3+vec2(zeit*.05,1.))*n(p*.8-zeit*.03)+f2*n(p*1.1+vec2(5.,-zeit*.04))*n(p*.9+9.+zeit*.02))*.32;
@@ -103,25 +105,26 @@ class Bildflaeche {
     this.gl = new Gl(flaeche, BILD, { alpha: false });
     this.gl.g.uniform1i(this.gl.g.getUniformLocation(this.gl.p, 'tb'), 1);
     this.a = { t: this.gl.textur(), v: 1 }; this.b = { t: this.gl.textur(), v: 1 };
-    this.misch = 1; this.karte = 1; this.hell = 0; this.weich = 0; this.farbig = 0;
+    this.misch = 1; this.karte = 1; this.hell = 0; this.weich = 0; this.farbig = 0; this.hinter = 0; this.ox = 0; this.oy = -0.135;
   }
   // Neues Motiv einblenden; tausche = gleiches Motiv nur schärfer
   zeige(bild, tausche) {
     if (!tausche) { [this.a, this.b] = [this.b, this.a]; this.misch = 0; }
     this.video = bild instanceof HTMLVideoElement ? bild : null;
     this.gl.fuelle(this.a.t, bild);
-    this.a.v = (bild.videoWidth || bild.width) / (bild.videoHeight || bild.height);
+    this.a.v = (bild.videoWidth || bild.width) / (bild.videoHeight || bild.height); this.a.k = null;
     if (this.video) this.folge(this.video);
   }
   folge(v) { v.requestVideoFrameCallback(() => { if (this.video !== v) return; this.neu = true; this.folge(v); }); }
   male(dt, ziel, werte) {
     const zu = (k, z, tempo) => { this[k] += (z - this[k]) * (1 - Math.exp(-dt * tempo)); };
     this.misch = Math.min(1, this.misch + dt / 1.3);
-    zu('karte', ziel.karte, 5.5); zu('hell', ziel.hell, 3.2); zu('weich', ziel.weich, 3.2); zu('farbig', ziel.farbig, 2);
+    zu('karte', ziel.karte, 5.5); zu('hell', ziel.hell, 3.2); zu('weich', ziel.weich, 3.2); zu('farbig', ziel.farbig, 2); zu('hinter', ziel.hinter, 3.2); zu('ox', ziel.ort[0], 5.5); zu('oy', ziel.ort[1], 5.5);
+    for (const x of [this.a, this.b]) x.k = x.k ? x.k + (ziel.hoehe(x.v) - x.k) * (1 - Math.exp(-dt * 5.5)) : ziel.hoehe(x.v);
     const g = this.gl.g;
     if (this.neu) { this.neu = false; this.gl.fuelle(this.a.t, this.video); }
     g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, this.b.t); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, this.a.t);
-    this.gl.setze({ mass: [this.gl.c.width, this.gl.c.height], aa: this.a.v, ab: this.b.v, misch: this.misch, karte: this.karte, hell: this.hell, weich: this.weich, farbig: this.farbig, ...werte });
+    this.gl.setze({ mass: [this.gl.c.width, this.gl.c.height], aa: this.a.v, ab: this.b.v, misch: this.misch, karte: this.karte, hell: this.hell, weich: this.weich, farbig: this.farbig, hinter: this.hinter, ort: [this.ox, this.oy], ga: this.a.k, gb: this.b.k, ...werte });
     this.gl.male();
   }
 }

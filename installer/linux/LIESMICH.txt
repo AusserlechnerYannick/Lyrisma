@@ -9,3 +9,6 @@ Entfernen: ./entfernen.sh
 
 Lyrics von Genius: kostenlosen Schlüssel von https://genius.com/api-clients
 in den Einstellungen der Anzeige eintragen.
+
+Die Anzeige kennt zwei Ansichten: volles Bild oder Lyrics neben dem Cover
+(Knopf neben "Einstellungen").

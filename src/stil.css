@@ -87,6 +87,49 @@
 .gk-laufzeile .gk-lauf::-webkit-slider-thumb { scale: 0; }
 .gk-laufzeile .gk-lauf:is(:hover, :focus-visible)::-webkit-slider-thumb { scale: 1; }
 
+/* Lyrics links, Cover rechts. Hochkant (Handy): Cover oben, Lyrics darunter */
+.gk.seite.gk .gk-rahmen { opacity: 0; }
+.gk.seite .gk-text { inset: 0 auto 0 calc(var(--frei) * .065); width: calc(var(--frei) * .43); font-size: calc(var(--e) * 6.2 * var(--gr)); }
+.gk.seite .gk-wortstil { place-items: center start; }
+.gk.seite .gk-reihe { margin: 0; }
+.gk.seite .gk-liste { padding: 0; font-size: calc(var(--e) * 4.3 * var(--gr)); --gk-unten: 96%; }
+.gk.seite .gk-uhr { inset: 7vh auto auto calc(var(--frei) * .065); text-align: left; }
+.gk.seite .gk-stunde { font-size: calc(var(--e) * 6.4); }
+@media (min-aspect-ratio: 4/5) {
+  .gk.seite[data-position=unten] .gk-wortstil { place-items: end start; padding-bottom: 13vh; }
+  .gk.seite[data-position=oben] .gk-wortstil { place-items: start; }
+  .gk.seite .gk-fuss { inset: var(--ku) auto auto var(--kx); width: calc(var(--frei) * .44); translate: -50% 0; padding: 2.6vh 0 0; transition: opacity .45s; }
+  .gk.seite.lyrics.ruhe .gk-fuss { opacity: 1; }
+  .gk.seite.lyrics.ruhe .gk-zettel { opacity: 0; }
+  .gk.seite .gk-titel, .gk.seite .gk-wer { max-width: 100%; transform: none; transition: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gk.seite .gk-titel { font-size: calc(var(--e) * 2.6); }
+  .gk.seite .gk-laufzeile { width: min(58vh, 100%); }
+}
+@media (max-height: 500px) {
+  .gk .gk-titel { font-size: 17px; } .gk .gk-wer { font-size: 13px; } .gk .gk-zeit { width: 34px; font-size: 11px; } .gk .gk-zettel, .gk .gk-datum { font-size: 12px; }
+  .gk .gk-knoepfe { margin-top: 9px; } .gk .gk-laufzeile { margin-top: 4px; }
+  .gk-rahmen { top: 30vh; }
+  .gk-wortstil { transition: opacity .45s, padding .5s var(--weich); }
+  .gk:not(.ruhe, .seite) .gk-wortstil { padding: 0 0 42vh; align-items: center; }
+  .gk:not(.ruhe, .seite) .gk-liste { --gk-unten: 56%; }
+  .gk.lyrics:not(.ruhe, .seite) .gk-uhr { opacity: 0; }
+}
+@media (max-aspect-ratio: 4/5) {
+  .gk { --e: min(1vh, 1.25vw); }
+  .gk-laufzeile { width: 84vw; }
+  .gk-titel { font-size: 21px; } .gk-wer { font-size: 15px; } .gk-zeit { width: 40px; font-size: 12px; } .gk-zettel { font-size: 12px; } .gk-datum { font-size: 16px; }
+  .gk-titel, .gk-wer { max-width: 88vw; }
+  .gk-knoepfe.klein { gap: 2.4vw; }
+  .gk .gk-knoepfe.klein button.gk-k:not(.pille) { width: 42px; height: 42px; }
+  .gk-stunde { font-size: calc(var(--e) * 15); }
+  .gk-liste { padding: 0 7vw; }
+  .gk.seite .gk-uhr { opacity: 0; }
+  .gk.seite .gk-text { inset: var(--ku) 0 0 11vw; width: 82vw; }
+  .gk.seite .gk-wortstil { padding: 0 0 8vh; transition: opacity .45s, padding .5s var(--weich); }
+  .gk.seite:not(.ruhe) .gk-wortstil { padding-bottom: 34vh; }
+  .gk.seite:not(.ruhe) .gk-liste { --gk-unten: 46%; }
+}
+
 /* Einstellungen */
 /* Unter Windows liegen im Fenster oben rechts die Fensterknöpfe über der Seite */
 html.spotify__os--is-windows:not(:fullscreen) .gk .gk-ein { top: 60px; }

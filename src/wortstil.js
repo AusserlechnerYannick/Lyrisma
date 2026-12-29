@@ -79,9 +79,9 @@ class WortStil {
     this.s = { e, worte, n: 0 };
   }
   decke({ s, r }, sofort) {
-    const sichtbar = s.offsetLeft + s.offsetWidth, x = (r.ganz - sichtbar) / 2;
+    const links = E.ansicht === 'seite', sichtbar = s.offsetLeft + s.offsetWidth, x = links ? 0 : (r.ganz - sichtbar) / 2;
     if (sofort) s.classList.add('sofort');
-    if (!r.an || sofort) { r.style.transition = 'none'; r.style.transform = `translateX(${x + (sofort ? 0 : s.offsetWidth * 0.12)}px)`; r.offsetWidth; r.style.transition = ''; r.an = true; }
+    if (!r.an || sofort) { r.style.transition = 'none'; r.style.transform = `translateX(${x + (sofort || links ? 0 : s.offsetWidth * 0.12)}px)`; r.offsetWidth; r.style.transition = ''; r.an = true; }
     r.style.transform = `translateX(${x}px)`;
     s.classList.add('an');
   }

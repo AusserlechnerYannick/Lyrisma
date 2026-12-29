@@ -2,7 +2,11 @@
 class ListenStil {
   constructor(flaeche) {
     this.f = flaeche; this.setze(null);
-    flaeche.addEventListener('wheel', e => { if (E.stil !== 'liste' && this.lyr?.art !== 'ohne') return; this.hand = (this.hand || 0) - e.deltaY; this.handBis = performance.now() + 3500; this.i = -2; }, { passive: true });
+    const schiebe = y => { if (E.stil !== 'liste' && this.lyr?.art !== 'ohne') return; this.hand = (this.hand || 0) + y; this.handBis = performance.now() + 3500; this.i = -2; };
+    flaeche.addEventListener('wheel', e => schiebe(-e.deltaY), { passive: true });
+    let finger = 0;
+    flaeche.addEventListener('touchstart', e => { finger = e.touches[0].clientY; }, { passive: true });
+    flaeche.addEventListener('touchmove', e => { const y = e.touches[0].clientY; schiebe(y - finger); finger = y; }, { passive: true });
   }
   setze(lyr) {
     this.f.replaceChildren(); this.f.className = 'gk-text gk-liste' + (lyr?.art === 'ohne' ? ' ohne' : '');

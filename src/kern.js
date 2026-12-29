@@ -2,8 +2,9 @@
 const S = Spicetify;
 const VERSION = '__VERSION__';
 const SPEICHER = 'glasklang';
+const ANDROID = __ANDROID__; // die App läuft in einer WebView, bruecke.js spielt dort Spicetify
 const STANDARD = {
-  stil: 'wort', groesse: 100, dicke: 700, schrift: 'inter', farbe: 'album', eigeneFarbe: '#ffb199', position: 'mitte',
+  stil: 'wort', groesse: 100, dicke: 700, schrift: 'inter', farbe: 'album', eigeneFarbe: '#ffb199', position: 'mitte', ansicht: 'voll',
   hervorheben: true, canvas: true, bewegung: 'sanft', grund: 'schwarz', hinterLyrics: 30,
   pausenCover: true, uhr: true, vollbild: true,
   rand: true, randArt: 'takt', randDicke: 40, randGlut: 40, randFarben: 'album', rand1: '#ff5a4a', rand2: '#ffc2a8',
@@ -11,6 +12,7 @@ const STANDARD = {
   spotify: true, lrclib: true, lrcred: true, genius: true, geniusSchluessel: '',
   lyricsAn: true, versatz: {},
 };
+if (ANDROID) Object.assign(STANDARD, { canvas: false, vollbild: false, thema: false, spotify: false, randArt: 'ruhig' }); // gibt Spotify am Handy nicht heraus
 const E = { ...STANDARD };
 try { Object.assign(E, JSON.parse(S.LocalStorage.get(SPEICHER) || '{}')); } catch { /* kaputte Werte: Standard behalten */ }
 const beobachter = new Set();

@@ -45,8 +45,9 @@ const buehne = {
       this.knopf('Nächstes Lied', 'fast-forward', () => S.Player.next()), this.knopf('10 Sekunden vor', 'clock-clockwise', () => this.springe(10e3)));
     zwei.append(this.lyKnopf = this.knopf('Lyrics ein/aus', 'microphone-stage', () => setze('lyricsAn', !E.lyricsAn)),
       this.knopf('Lyrics-Stil wechseln', 'text-aa', () => setze('stil', E.stil === 'wort' ? 'liste' : 'wort')),
-      this.einKnopf = this.knopf('Einstellungen', null, () => einstellungen.schalte(), 'pille'),
-      this.knopf('Vollbild', 'corners-out', () => this.vollbild(!document.fullscreenElement)), this.knopf('Schließen', 'x', () => this.schliesse()));
+      this.knopf('Lyrics neben dem Cover', 'neben', () => setze('ansicht', E.ansicht === 'seite' ? 'voll' : 'seite')),
+      this.einKnopf = this.knopf('Einstellungen', null, () => einstellungen.schalte(), 'pille'));
+    if (!ANDROID) zwei.append(this.knopf('Vollbild', 'corners-out', () => this.vollbild(!document.fullscreenElement)), this.knopf('Schließen', 'x', () => this.schliesse()));
     f.append(this.titel, this.wer, lauf, eins, zwei);
     f.querySelectorAll('.gk-k').forEach(b => glas(b, { saum: 12, staerke: 16, unschaerfe: 1.5 }));
     return f;
@@ -121,12 +122,15 @@ const buehne = {
     if (einstellungen.offen) einstellungen.fuelle(); // Zeitversatz gehört zum Lied
     if (!l) return;
     if (this.offen) this.ladeText();
-    const c = await ladeCover(l.bild).catch(e => { console.debug('[Glasklang] Cover', e.message); return ohneCover(l); });
+    await this.cover(l, gilt);
+    if (gilt() && this.offen) this.ladeVideo(l, ab.signal);
+  },
+  async cover(l, gilt) {
+    const c = await ladeCover(l.bild, l.uri).catch(e => { console.debug('[Glasklang] Cover', e.message); return ohneCover(l); });
     if (!gilt()) return;
     this.farben = c.farben; this.motiv = { bild: c.klein }; this.wende(); thema.cover(c.url, c.farben.hell);
     if (this.offen) this.motivZeigen();
     c.gross?.then(g => { if (g && gilt() && this.motiv.bild === c.klein) { this.motiv.bild = g; if (this.offen && !this.gb.video) this.gb.zeige(g, true); } });
-    if (this.offen) this.ladeVideo(l, ab.signal);
   },
   // Lyrics und Beat erst holen, wenn die Anzeige offen ist: vorher geht kein Titel an fremde Dienste
   ladeText(versuch = 0) {
@@ -175,10 +179,18 @@ const buehne = {
     this.w.dataset.position = E.position;
     this.lyKnopf.classList.toggle('an', E.lyricsAn);
     this.uhr.hidden = !E.uhr;
-    if (['stil', 'groesse', 'dicke', 'schrift', 'hervorheben', 'position'].includes(name)) this.setzeLyrics();
+    if (['stil', 'groesse', 'dicke', 'schrift', 'hervorheben', 'position', 'ansicht'].includes(name)) this.setzeLyrics();
     if (['spotify', 'lrclib', 'lrcred', 'genius', 'geniusSchluessel'].includes(name)) { lyricsLager.clear(); this.textUri = null; if (this.offen) this.ladeText(); }
     if (name === 'canvas' && aktuell) { if (E.canvas) this.ladeVideo(aktuell, this.abbruch.signal); else if (this.motiv?.video) { this.weg(); if (this.offen) this.gb.zeige(this.motiv.bild); } }
     if (['thema', 'unschaerfe', 'deckkraft'].includes(name)) thema.wende();
+  },
+  // Wo das Cover als Karte liegt. Einheit ist die Fensterhöhe, 0/0 die Mitte; hoehe bekommt das Seitenverhältnis des Bildes
+  platz(seite, br, ho) {
+    const frei = einstellungen.offen && br > 700 ? br - Math.min(402, br * 0.4) : br, b = frei / ho, ruhe = this.w.classList.contains('ruhe');
+    const flach = ho < 500; // Handy quer: die Knöpfe brauchen einen größeren Teil der Höhe
+    if (!seite) return { frei, ort: [0, flach ? -0.2 : -0.135], hoehe: v => Math.min(flach ? 0.37 : v < 0.8 ? 0.47 : 0.4, br / ho * 0.86 / v) };
+    if (br / ho < 0.8) { const h = v => Math.min(0.36, b * 0.78 / v); return { frei, ort: [0, h(this.gb.a.v) / 2 - 0.43], hoehe: h }; }
+    return { frei, ort: [b * 0.735 - br / ho / 2, ruhe ? -0.045 : flach ? -0.23 : -0.14], hoehe: v => Math.min((v < 0.8 ? 0.68 : 0.6) - (ruhe ? 0 : flach ? 0.24 : 0.1), b * 0.4 / v) };
   },
   schleife() {
     if (!this.offen) return;
@@ -191,21 +203,27 @@ const buehne = {
     const b = takt.bei(ms, this.spielt), ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Regie: Pause = Karte, Gesang = Lyrics, lange Pause im Gesang = Cover
     const mitText = E.lyricsAn && !!this.lyr?.zeilen.length;
-    const lyrics = mitText && this.spielt && !(E.pausenCover && this.stil.still(t));
-    const hoch = this.gb.a.v < 0.8, kh = hoch ? 0.47 : 0.4;
-    if (this.kh !== kh) { this.kh = kh; this.rahmen.style.setProperty('--kh', kh); this.rahmen.style.setProperty('--kb', kh * this.gb.a.v); }
+    const seite = E.ansicht === 'seite' && mitText, br = innerWidth, ho = innerHeight; // neben dem Cover bleibt der Text auch in Pausen stehen
+    const lyrics = seite || (mitText && this.spielt && !(E.pausenCover && this.stil.still(t)));
+    const platz = this.platz(seite, br, ho), kh = platz.hoehe(this.gb.a.v), kb = kh * this.gb.a.v;
+    if (this.kh !== kh || this.kb !== kb) { this.kh = kh; this.kb = kb; this.rahmen.style.setProperty('--kh', kh); this.rahmen.style.setProperty('--kb', kb); }
+    this.w.classList.toggle('seite', seite);
+    if (seite) { // Text, Titel und Knöpfe folgen dem gleitenden Cover
+      const lage = [br / 2 + this.gb.ox * ho, (0.5 + this.gb.oy + (this.gb.a.k || kh) / 2) * ho, platz.frei].map(x => `${x.toFixed(1)}px`), s = this.w.style;
+      if (this.lage !== lage.join()) { this.lage = lage.join(); s.setProperty('--kx', lage[0]); s.setProperty('--ku', lage[1]); s.setProperty('--frei', lage[2]); }
+    }
     this.w.classList.toggle('karte', !this.spielt); this.w.classList.toggle('lyrics', lyrics);
     if (mitText) this.stil.takt(t, dauer);
-    const dpr = Math.min(devicePixelRatio, 1.25), br = innerWidth, ho = innerHeight;
+    const dpr = Math.min(devicePixelRatio, 1.25);
     this.gb.gl.groesse(Math.round(br * dpr), Math.round(ho * dpr));
-    this.gb.male(Math.min(dt, 0.1), { karte: this.spielt ? 0 : 1, hell: lyrics ? E.hinterLyrics / 100 : 1, weich: lyrics ? 3.4 : 0, farbig: E.grund === 'farbig' ? (this.spielt ? 1 : 0.7) : 0 },
+    this.gb.male(Math.min(dt, 0.1), { ...platz, karte: seite || !this.spielt ? 1 : 0, hinter: seite ? E.hinterLyrics / 100 : 0, hell: lyrics && !seite ? E.hinterLyrics / 100 : 1, weich: lyrics && !seite ? 3.4 : 0, farbig: E.grund === 'farbig' ? (this.spielt ? 1 : 0.7) : 0 },
       { zeit: jetzt / 1000 % 3600, puls: b.puls, energie: b.energie, beweg: ruhig ? 0 : { aus: 0, sanft: 1, lebendig: 2 }[E.bewegung], f1: this.rand1, f2: this.rand2 });
     this.randFl.hidden = !E.rand;
     if (E.rand) {
       const k = 0.5 * Math.min(devicePixelRatio, 1.5), fest = E.randArt === 'fest', puls = E.randArt === 'takt' && !ruhig ? b.puls : 0;
       this.gr.groesse(Math.round(br * k), Math.round(ho * k));
       this.randZeit = (this.randZeit || 0) + (fest || ruhig ? 0 : dt * (this.spielt ? 1 + b.energie * 0.8 : 0.4));
-      this.gr.setze({ mass: [this.gr.c.width, this.gr.c.height], zeit: this.randZeit, dicke: (2 + E.randDicke * 0.26) * k, glut: (4 + E.randGlut * 0.9) * k, puls, energie: E.randArt === 'takt' ? b.energie : 0.5, stark: this.spielt ? 1 : 0.6, radius: (document.fullscreenElement ? 14 : 10) * k * 2, f1: this.rand1, f2: this.rand2 });
+      this.gr.setze({ mass: [this.gr.c.width, this.gr.c.height], zeit: this.randZeit, dicke: (2 + E.randDicke * 0.26) * k, glut: (4 + E.randGlut * 0.9) * k, puls, energie: E.randArt === 'takt' ? b.energie : 0.5, stark: this.spielt ? 1 : 0.6, radius: (ANDROID ? 40 : document.fullscreenElement ? 14 : 10) * k * 2, f1: this.rand1, f2: this.rand2 });
       this.gr.male();
     }
     const sek = Math.floor(ms / 1000);
