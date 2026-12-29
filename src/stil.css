@@ -37,9 +37,14 @@
 .gk-wort:last-child, .gk-wort.eng { margin-right: 0; }
 .gk-wort .b { position: relative; display: inline-block; opacity: 0; transform: translate(.2em, .5em) rotate(17deg) scale(.82); filter: blur(.13em); transition: opacity .2s, transform .52s cubic-bezier(.18, 1.25, .35, 1), filter .34s; transition-delay: calc(var(--i) * var(--takt)); }
 .gk-wort.an .b { opacity: 1; transform: none; filter: none; }
+/* Quer und hoch mit verschiedenem Tempo ergibt den Bogen */
+.gk-wort.flug .b { translate: var(--f-x); transform: perspective(7em) translate3d(0, var(--f-y), var(--f-z)) rotateX(var(--f-rx)) rotateY(var(--f-ry)) rotateZ(var(--f-rz)); filter: blur(.09em); transition: opacity .2s, translate var(--f-dauer) cubic-bezier(.1, .8, .25, 1), transform var(--f-dauer) cubic-bezier(.4, .1, .2, 1.1), filter calc(var(--f-dauer) * .7), color .16s; --f-los: calc(var(--i) * var(--takt)); transition-delay: var(--f-los), var(--f-los), var(--f-los), var(--f-los), calc(var(--f-los) + var(--f-dauer) * .4); }
+.gk-wort.flug.an .b { translate: none; transform: none; filter: none; }
 .gk-wort.kasten { padding: 0 .13em; margin-left: -.02em; color: #0b0908; text-shadow: none; }
+.gk-wort.kasten.flug:not(.an) .b { color: var(--text); } /* dunkel werden sie erst über dem Kasten */
 .gk-wort.kasten::before { content: ""; position: absolute; inset: .02em 0 .01em; background: var(--text); box-shadow: 0 0 .55em color-mix(in srgb, var(--text) 34%, transparent); transform: scaleX(0); transform-origin: 0 50%; transition: transform .42s var(--weich); }
 .gk-wort.kasten.an::before { transform: none; }
+.gk-wort.kasten.flug::before { transition-delay: calc(var(--f-dauer) * .38); }
 .gk-wort.sofort *, .gk-wort.sofort::before { transition: none !important; }
 
 .gk-liste { font-size: calc(var(--e) * 5.9 * var(--gr)); line-height: 1.2; padding: 0 clamp(40px, 13vw, 300px); mask: linear-gradient(transparent 4%, #000 24%, #000 calc(var(--gk-unten) - 22%), transparent var(--gk-unten)); transition: opacity .45s, --gk-unten .5s; }

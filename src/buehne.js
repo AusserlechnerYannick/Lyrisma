@@ -181,6 +181,7 @@ const buehne = {
     this.lyKnopf.classList.toggle('an', E.lyricsAn);
     this.uhr.hidden = !E.uhr;
     if (['stil', 'groesse', 'dicke', 'schrift', 'hervorheben', 'position', 'ansicht'].includes(name)) this.setzeLyrics();
+    if (['flug', 'flugWeite'].includes(name)) this.stil.neu(); // die Zeile fliegt zum Ansehen gleich noch einmal ein
     if (['spotify', 'lrclib', 'lrcred', 'genius', 'geniusSchluessel'].includes(name)) { lyricsLager.clear(); this.textUri = null; if (this.offen) this.ladeText(); }
     if (name === 'canvas' && aktuell) { if (E.canvas) this.ladeVideo(aktuell, this.abbruch.signal); else if (this.motiv?.video) { this.weg(); if (this.offen) this.gb.zeige(this.motiv.bild); } }
     if (['thema', 'unschaerfe', 'deckkraft'].includes(name)) thema.wende();

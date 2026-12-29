@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const lies = n => readFileSync(new URL(`../src/${n}.js`, import.meta.url), 'utf8');
 const W = new Function('E', 'el', 'klemme', `const CJK = /[぀-ヿ㐀-鿿]/;
 ${lies('woerter')}\n${lies('wortstil')}
-return { teileAuf, baueSeiten, betontesWort, WortStil };`)({}, null, null);
+return { teileAuf, baueSeiten, betontesWort, flugbahn, WortStil };`)({}, null, (x, a, b) => Math.min(b, Math.max(a, x)));
 
 const zeile = (t0, text, je = 300) => { const worte = text.split(' ').map((t, i) => ({ text: t, t0: t0 + i * je, t1: t0 + (i + 1) * je })); return { t0, t1: worte.at(-1).t1, text, worte }; };
 const lang = 'Diese erfundene Zeile ist absichtlich sehr lang damit sie auf mehrere Seiten und Reihen verteilt werden muss ohne ein Wort zu verlieren';
@@ -28,6 +28,12 @@ test('Cover erscheint nur in langen Pausen', () => {
   assert.equal(st.still(11900), false, 'zwischen zwei Zeilen');
   assert.equal(st.still(25000), true, 'lange Pause');
   assert.equal(st.still(60000), true, 'Nachspiel');
+});
+test('Wörter fliegen aus wechselnden Richtungen ein, weiter bei mehr Flugweite', () => {
+  const b = (n, art = 'raum', weite = 1) => Object.fromEntries(Object.entries(W.flugbahn(n, art, weite)).map(([k, v]) => [k, parseFloat(v)])), strecke = f => Math.hypot(f.x, f.y);
+  const l = [...Array(12).keys()].map(n => b(n)), viertel = new Set(l.map(f => `${f.x > 0}${f.y > 0}`));
+  assert.equal(viertel.size, 4); assert.ok(l.some(f => f.z > 0) && l.some(f => f.z < 0)); assert.equal(b(5, 'bogen').z, 0);
+  assert.ok(strecke(b(1, 'raum', 2)) > strecke(b(1)) && b(1, 'raum', 2).dauer > b(1).dauer); assert.ok([...Array(50).keys()].every(n => b(n, 'raum', 2).z < 7), 'nie hinter der Kamera');
 });
 test('Jeder Knopf hat sein Symbol, keines ist überflüssig', () => {
   const code = ['buehne', 'einstellungen', 'start', 'medien', ...['bauteile', 'seiten', 'gross', 'start'].map(n => `../android/web/${n}`)].map(lies).join('\n'), symbole = Object.keys(JSON.parse(readFileSync(new URL('../src/symbole.json', import.meta.url), 'utf8')));

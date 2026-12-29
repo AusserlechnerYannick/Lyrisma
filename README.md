@@ -51,7 +51,7 @@ In der Listenansicht springt ein Klick auf eine Zeile dorthin. Die Knöpfe ersch
 
 Mit **„Neben dem Cover“** stehen die Lyrics links und das Cover bleibt rechts scharf sichtbar, am Handy hochkant darüber. Umschalten: Knopf neben „Einstellungen“.
 
-**Einstellungen** (Knopf in der Anzeige): Stil, Ansicht, Größe, Dicke, Schrift, Farbe und Position der Lyrics, Zeitversatz je Song, Bewegung, Hintergrund, Uhr, Leuchtrand, Glas-Look von Spotify, Lyrics-Quellen.
+**Einstellungen** (Knopf in der Anzeige): Stil, Ansicht, Größe, Dicke, Schrift, Farbe, Position und Einflug der Lyrics (gerade, im Bogen oder aus der Tiefe, mit einstellbarer Weite), Zeitversatz je Song, Bewegung, Hintergrund, Uhr, Leuchtrand, Glas-Look von Spotify, Lyrics-Quellen.
 
 ## Lyrics
 

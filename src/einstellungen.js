@@ -23,6 +23,8 @@ const einstellungen = {
         this.wahl('Farbe', 'farbe', { album: 'Album', weiss: 'Weiß', eigene: 'Eigene' }),
         E.farbe === 'eigene' && this.farbe('Lyrics-Farbe', 'eigeneFarbe'),
         this.wahl('Position', 'position', { oben: 'Oben', mitte: 'Mitte', unten: 'Unten' }),
+        E.stil === 'wort' && this.wahl('Einflug', 'flug', { gerade: 'Gerade', bogen: 'Im Bogen', raum: 'Aus der Tiefe' }),
+        E.stil === 'wort' && E.flug !== 'gerade' && this.regler('Flugweite', 'flugWeite', 25, 200, 5, v => `${v} %`),
         E.stil === 'wort' && this.schalter('Wörter hervorheben', 'hervorheben'),
         aktuell && this.versatz()),
       this.gruppe('Bild',
@@ -73,7 +75,7 @@ const einstellungen = {
     const r = el('div', 'gk-wahl'); r.setAttribute('role', 'radiogroup'); r.setAttribute('aria-label', name); r.style.setProperty('--n', Object.keys(werte).length);
     Object.entries(werte).forEach(([w, t]) => {
       const l = el('label'), i = el('input'); i.type = 'radio'; i.name = `gk-${k}`; i.checked = E[k] === w;
-      i.addEventListener('change', () => { setze(k, w); if (['stil', 'farbe', 'randFarben'].includes(k)) this.fuelle(); });
+      i.addEventListener('change', () => { setze(k, w); if (['stil', 'farbe', 'randFarben', 'flug'].includes(k)) this.fuelle(); });
       l.append(i, el('span', '', t)); r.append(l);
     });
     const z = el('div', 'gk-z hoch'); z.append(el('span', 'gk-name', name), r); return z;

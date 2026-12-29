@@ -5,14 +5,14 @@ const SPEICHER = 'lyrisma';
 const ANDROID = __ANDROID__; // die App hat eine eigene Oberfläche, bruecke.js spielt dort Spicetify
 const STANDARD = {
   stil: 'wort', groesse: 100, dicke: 700, schrift: 'inter', farbe: 'album', eigeneFarbe: '#ffb199', position: 'mitte', ansicht: 'voll',
-  hervorheben: true, canvas: true, bewegung: 'sanft', grund: 'schwarz', hinterLyrics: 30,
+  hervorheben: true, flug: 'raum', flugWeite: 100, canvas: true, bewegung: 'sanft', grund: 'schwarz', hinterLyrics: 30,
   pausenCover: true, uhr: true, vollbild: true,
   rand: true, randArt: 'takt', randDicke: 40, randGlut: 40, randFarben: 'album', rand1: '#ff5a4a', rand2: '#ffc2a8',
   thema: true, unschaerfe: 28, deckkraft: 34,
   spotify: true, lrclib: true, lrcred: true, genius: true, geniusSchluessel: '',
   lyricsAn: true, versatz: {},
 };
-if (ANDROID) Object.assign(STANDARD, { vollbild: false, hinterLyrics: 45 }); // Vollbild macht dort Java
+if (ANDROID) Object.assign(STANDARD, { vollbild: false, hinterLyrics: 45, flug: 'gerade' }); // Vollbild macht dort Java
 const E = { ...STANDARD };
 try { Object.assign(E, JSON.parse(S.LocalStorage.get(SPEICHER) || S.LocalStorage.get('glasklang') || '{}')); } catch { /* kaputte Werte: Standard behalten */ } // bis 1.1.0 hieß es Glasklang
 const beobachter = new Set();

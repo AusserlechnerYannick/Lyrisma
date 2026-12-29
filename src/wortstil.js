@@ -31,6 +31,12 @@ function betontesWort(seite, nr) {
   return wahl.sort((a, b) => (b.t1 - b.t0) - (a.t1 - a.t0))[0] || null;
 }
 
+/** Woher das n-te Wort kommt: jedes aus einer anderen Richtung, gedreht, und bei 'raum' von vorne oder aus der Ferne. */
+function flugbahn(n, art, weite) {
+  const w = n * 2.4, x = Math.cos(w), y = Math.sin(w), raum = art === 'raum', d = (raum ? 1.4 : 1.7) * weite, grad = (g, max) => `${klemme(g * weite, -max, max).toFixed(1)}deg`;
+  return { x: `${(x * d).toFixed(2)}em`, y: `${(y * d * 0.8).toFixed(2)}em`, z: raum ? `${n % 3 === 2 ? (-5 * weite).toFixed(2) : Math.min(5.2, 4.1 * weite).toFixed(2)}em` : '0em', rx: grad(-y * 38, 58), ry: grad(x * 44, 58), rz: grad((x < 0 ? -1 : 1) * (14 + n * 7 % 18), 70), dauer: `${(0.5 + 0.2 * weite).toFixed(2)}s` };
+}
+
 class WortStil {
   constructor(flaeche) { this.f = flaeche; this.setze(null); }
   setze(lyr) { this.f.replaceChildren(); this.f.className = 'gk-text gk-wortstil'; this.seiten = lyr ? baueSeiten(lyr.zeilen) : []; this.i = -1; this.s = null; this.letzte = -1e9; }
@@ -42,7 +48,7 @@ class WortStil {
     return this.seiten[i].t0 - t > 1000 && this.seiten[i].t0 - (this.seiten[i - 1]?.ende ?? -1e9) > 3500;
   }
   takt(t) {
-    t += VORLAUF;
+    t += VORLAUF + (E.flug === 'gerade' ? 0 : 1.3 * E.flugWeite); // ein weiter Flug startet früher
     const sprung = Math.abs(t - this.letzte) > 1200;
     this.letzte = t;
     let i = this.seiten.length - 1;
@@ -66,6 +72,7 @@ class WortStil {
       for (const w of reihe) {
         const s = el('span', 'gk-wort' + (w === betont ? ' kasten' : '') + (CJK.test(w.text) ? ' eng' : '')), zeichen = zeichenVon(w.text);
         s.style.setProperty('--takt', `${klemme((w.t1 - w.t0) / zeichen.length * 0.55, 10, 42)}ms`);
+        if (E.flug !== 'gerade') { s.classList.add('flug'); for (const [k, v] of Object.entries(flugbahn(nr * 7 + worte.length, E.flug, E.flugWeite / 100))) s.style.setProperty(`--f-${k}`, v); }
         zeichen.forEach((z, i) => { const b = el('span', 'b', z); b.style.setProperty('--i', i); s.append(b); });
         r.append(s); worte.push({ w, s, r });
       }
