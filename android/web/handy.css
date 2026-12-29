@@ -1,0 +1,123 @@
+/* Glas-Look für Spotifys Handy-Webplayer. Klassennamen wechseln dort mit jeder Fassung, deshalb nur data-testid, ARIA und Aufbau. */
+html.gk-handy { --gk-himmel: 0px; --gk-ufer: 0px; --gk-akzent: #e9e4ff; --gk-rund: 20px; background: #07070b; }
+.gk-handy body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+.gk-handy :is([data-testid="download-button"], [data-testid="masthead-footer"], #onetrust-consent-sdk:empty) { display: none !important; }
+
+/* Farbgrund: verschwommenes Cover, ohne Lied ein ruhiger Verlauf */
+.gk-grund { display: none; }
+.gk-thema .gk-grund { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; contain: strict; background: radial-gradient(90% 55% at 12% 4%, #4b2f86, transparent 70%), radial-gradient(90% 60% at 100% 34%, #0f5a72, transparent 70%), radial-gradient(110% 60% at 20% 100%, #6b2456, transparent 72%), #0a0912; }
+.gk-grund i { position: absolute; left: 50%; top: 50%; width: 26vmax; height: 26vmax; margin: -13vmax; background-size: cover; filter: blur(calc(var(--gk-unschaerfe) * .34)) saturate(1.8) brightness(var(--gk-hell, 1)); opacity: 0; transform: scale(5.4) rotate(-6deg); transition: opacity 1.2s ease; }
+.gk-grund i.da { opacity: 1; }
+.gk-grund::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(7 7 11 / .3), rgb(7 7 11 / calc(.18 + var(--gk-deck) * .8)) 45%, rgb(7 7 11 / .66)); }
+
+/* Farben von Spotify durchsichtig machen */
+.gk-thema body.mobile-web-player, .gk-thema #main, .gk-thema #main > div { background: transparent !important; }
+.gk-thema :is(body, .encore-dark-theme, .encore-layout-themes) {
+  --background-base: transparent; --background-highlight: rgb(255 255 255 / .09); --background-press: rgb(255 255 255 / .05);
+  --background-elevated-base: rgb(255 255 255 / .09); --background-elevated-highlight: rgb(255 255 255 / .14); --background-elevated-press: rgb(255 255 255 / .06);
+  --background-tinted-base: rgb(255 255 255 / .1); --background-tinted-highlight: rgb(255 255 255 / .15); --background-tinted-press: rgb(255 255 255 / .07);
+  --text-subdued: rgb(255 255 255 / .68); --essential-subdued: rgb(255 255 255 / .6); --essential-bright-accent: var(--gk-akzent); --text-bright-accent: var(--gk-akzent);
+}
+.gk-thema .encore-bright-accent-set { --background-base: var(--gk-akzent); --background-highlight: var(--gk-akzent); --background-press: color-mix(in oklab, var(--gk-akzent) 85%, #000); --background-tinted-base: var(--gk-akzent); }
+.gk-thema .encore-inverted-light-set { --background-base: rgb(255 255 255 / .92); }
+
+/* Platz für Statusleiste, Kameraloch und die schwebende Leiste */
+.gk-handy body.mobile-web-player { padding-top: var(--gk-himmel); }
+.gk-handy #main { padding-bottom: calc(var(--gk-ufer) + 160px); }
+.gk-handy [data-testid="entity-view-top-bar"] { top: 0 !important; box-sizing: content-box; padding-top: var(--gk-himmel); }
+.gk-thema [data-testid="entity-view-top-bar"] { background: linear-gradient(rgb(7 7 11 / .5), rgb(7 7 11 / .18) 70%, transparent) !important; }
+.gk-thema [data-testid="entity-view-top-bar"]::before { content: ""; position: absolute; inset: 0 0 -14px; z-index: -1; backdrop-filter: blur(16px) saturate(1.5); mask: linear-gradient(#000 55%, transparent); pointer-events: none; }
+/* Farbverlauf im Kopf von Playlist und Album: der Grund trägt die Farbe schon */
+.gk-thema [data-testid$="entity-view"] > div:first-child, .gk-thema #main [style*="linear-gradient"], .gk-thema [style*="--background-color"]:not([data-testid]) { background: none !important; }
+
+/* Untere Leiste: zwei schwebende Glasflächen */
+.gk-handy .bottomFixed { box-sizing: border-box; padding: 0 10px calc(var(--gk-ufer) + 8px); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.gk-handy .bottomFixed > * { pointer-events: auto; }
+.gk-thema .bottomFixed { background: linear-gradient(transparent, rgb(7 7 11 / .55) 60%) !important; }
+.gk-thema :is([data-testid="bottom-tab-navigation"], [data-testid="floating-now-playing-bar"]) { position: relative; width: auto !important; margin: 0 !important; background: linear-gradient(165deg, rgb(255 255 255 / .17), rgb(255 255 255 / .05) 45%, rgb(255 255 255 / .09)), rgb(18 18 26 / .42) !important; backdrop-filter: blur(22px) saturate(1.8) brightness(1.06); box-shadow: 0 10px 34px rgb(0 0 0 / .38); }
+.gk-thema [data-testid="bottom-tab-navigation"] { height: 62px; border-radius: 31px; overflow: hidden; }
+.gk-thema [data-testid="floating-now-playing-bar"] { left: 0; border-radius: 20px; overflow: hidden; }
+.gk-thema [data-testid="floating-now-playing-bar"] img { border-radius: 12px; }
+.gk-thema [data-testid="floating-now-playing-bar"] > :nth-last-child(2) { left: 6px; right: 6px; bottom: -6px; }
+.gk-thema :is([data-testid="bottom-tab-navigation"], [data-testid="floating-now-playing-bar"], [data-testid="context-menu"], .gk-bibzeile img, .gk-chips button)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: linear-gradient(150deg, rgb(255 255 255 / .55), rgb(255 255 255 / .1) 30%, rgb(255 255 255 / .06) 66%, rgb(255 255 255 / .34)); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+[data-testid="bottom-tab-navigation"] > div { height: 100% !important; display: flex; align-items: center; padding: 0 6px; box-sizing: border-box; }
+[data-testid="bottom-tab-navigation"] > div > * { flex: 1 1 0; min-width: 0; height: auto !important; }
+[data-testid="bottom-tab-navigation"] > div > :nth-child(n + 4):not(.gk-tab) { display: none !important; }
+.gk-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0; background: none; color: rgb(255 255 255 / .72); font: inherit; cursor: pointer; }
+.gk-tab svg { width: 24px; height: 24px; fill: currentColor; }
+.gk-tab span { font-size: 11px; font-weight: 400; line-height: 15px; }
+.gk-mitlied .gk-tab { color: var(--gk-akzent); }
+.gk-mitbib [data-testid="bottom-tab-navigation"] a:not(:nth-child(3)) { opacity: .6; }
+.gk-mitbib #main { position: relative; z-index: 3; pointer-events: none; }
+.gk-tippt .bottomFixed { display: none !important; } /* Tastatur offen: Platz für die Treffer */
+.gk-mitbib :has(> .bottomFixed) > :not(.bottomFixed) { visibility: hidden; } /* sonst schimmert die Seite durch */
+
+/* Milchglas hinter der Statusleiste, damit nichts durch Uhr und Akku läuft */
+.gk-thema body::before { content: ""; position: fixed; inset: 0 0 auto; height: calc(var(--gk-himmel) + 10px); z-index: 1; backdrop-filter: blur(14px) saturate(1.4); mask: linear-gradient(#000 60%, transparent); pointer-events: none; }
+
+/* Karten, Zeilen, Suche */
+.gk-thema #main img { border-radius: 10px; }
+.gk-thema [data-testid="entity-image"] { border-radius: 18px; overflow: hidden; box-shadow: 0 18px 50px rgb(0 0 0 / .45); background: none !important; }
+.gk-thema [data-testid="entity-image"] img { border-radius: 18px; }
+.gk-thema :is([data-testid="card-mwp"], [data-testid="home-card"]) img { border-radius: 16px; }
+.gk-thema [data-testid="search-page"] > * { background: none !important; }
+.gk-thema [data-testid="search-page"] > :has(input) { z-index: 4; }
+.gk-thema [data-testid="search-page"] > :has(input) :is(div, ul, li)::before, .gk-thema [data-testid="search-page"] > :has(input) :is(div, ul, li)::after { background: none !important; }
+.gk-thema [data-testid="search-page"] > :has(input)::before { content: ""; position: absolute; inset: calc(var(--gk-himmel) * -1) 0 0; z-index: -1; background: rgb(9 9 14 / .3); backdrop-filter: blur(20px) saturate(1.6); pointer-events: none; }
+.gk-thema [data-testid="search-page"] > :has(input) svg { fill: #fff; }
+.gk-suche { background: rgb(255 255 255 / .13) !important; color: #fff !important; border-radius: 18px !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12), inset 0 1px 0 rgb(255 255 255 / .22) !important; backdrop-filter: blur(18px) saturate(1.6); }
+.gk-suche * { color: #fff !important; background: none !important; } .gk-suche svg { fill: #fff !important; } .gk-suche ::placeholder { color: rgb(255 255 255 / .66) !important; }
+.gk-thema #main a[href*="/genre/"] > div, .gk-thema #main [data-encore-id="box"] { border-radius: 18px !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12), inset 0 1px 0 rgb(255 255 255 / .3); }
+
+/* Großansicht des laufenden Songs */
+.gk-handy [data-testid="npv-container"] { box-sizing: border-box; padding-top: var(--gk-himmel); padding-bottom: var(--gk-ufer); }
+.gk-thema [data-testid="npv-container"] { background: rgb(9 9 14 / .3) !important; backdrop-filter: blur(46px) saturate(1.7) brightness(.8); }
+.gk-thema [data-testid="npv-cover-art"] { flex: none; align-self: center; width: min(100%, 46vh) !important; height: auto !important; aspect-ratio: 1; background-size: cover !important; border-radius: 22px !important; }
+.gk-grossknopf { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 16px 0 12px; border: 0; border-radius: 99px; background: rgb(255 255 255 / .16); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14), inset 0 1px 0 rgb(255 255 255 / .28); color: #fff; font: 600 14px/1 "Lyrisma Inter", sans-serif; order: 1; }
+.gk-grossknopf svg { width: 18px; height: 18px; fill: var(--gk-akzent); }
+
+/* Menüs und Dialoge */
+.gk-thema .modalLayer [data-testid="context-menu"], .gk-thema .modalLayer [role="dialog"], .gk-thema .modalLayer [role="menu"] { background: linear-gradient(165deg, rgb(255 255 255 / .14), rgb(255 255 255 / .04) 45%), rgb(22 22 30 / .72) !important; backdrop-filter: blur(30px) saturate(1.7); border-radius: 24px; }
+
+/* Bibliothek */
+.gk-bib { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; background: #0b0a12; color: #fff; font-family: var(--encore-body-font-stack, "Lyrisma Inter"), sans-serif; animation: gk-auf .32s cubic-bezier(.2, .9, .25, 1); }
+.gk-bib[hidden] { display: none; }
+.gk-thema .gk-bib { background: rgb(9 9 14 / .12); }
+@keyframes gk-auf { from { opacity: 0; transform: translateY(18px); } }
+.gk-bib:focus { outline: none; }
+.gk-bib button { border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.gk-bibkopf { padding: calc(var(--gk-himmel) + 18px) 0 6px; }
+.gk-bibtitel { display: flex; align-items: center; gap: 10px; padding: 0 18px; }
+.gk-bibtitel h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gk-bibzurueck { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-left: -8px; }
+.gk-bibzurueck svg { width: 24px; height: 24px; fill: currentColor; }
+.gk-chips { display: flex; gap: 8px; padding: 14px 18px 8px; overflow-x: auto; scrollbar-width: none; }
+.gk-chips button { position: relative; flex: none; height: 36px; padding: 0 15px; border-radius: 99px; background: rgb(255 255 255 / .1); font-size: 14px; font-weight: 500; }
+.gk-chips button[aria-pressed="true"] { background: var(--gk-akzent); color: #0c0a10; }
+.gk-bibliste { flex: 1; overflow-y: auto; padding: 4px 10px calc(var(--gk-ufer) + 160px); scrollbar-width: none; mask: linear-gradient(transparent, #000 12px); }
+.gk-bibzeile { display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px; border-radius: 18px; }
+.gk-bibzeile:active { background: rgb(255 255 255 / .1); }
+.gk-bibzeile :is(img, .gk-bibersatz) { flex: none; width: 58px; height: 58px; border-radius: 12px; object-fit: cover; }
+.gk-bibzeile.rund img { border-radius: 50%; }
+.gk-bibersatz { display: grid; place-items: center; background: rgb(255 255 255 / .11); }
+.gk-bibersatz svg { width: 28px; height: 28px; fill: rgb(255 255 255 / .8); }
+.gk-bibtext { min-width: 0; }
+.gk-bibtext :is(b, small) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gk-bibtext b { font-size: 16px; font-weight: 500; }
+.gk-bibtext small { margin-top: 3px; font-size: 13px; color: rgb(255 255 255 / .66); }
+.gk-bibmeldung { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 18vh 34px 0; text-align: center; font-size: 16px; line-height: 1.45; color: rgb(255 255 255 / .8); }
+.gk-bibmeldung p { margin: 0; }
+.gk-bib .gk-haupt, .gk-tor .gk-haupt { padding: 15px 28px; border: 0; border-radius: 99px; background: #fff; color: #0c0a10; font: 700 16px/1.1 "Lyrisma Inter", sans-serif; text-align: center; }
+
+/* Erster Start */
+.gk-tor { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 34px; text-align: center; color: #fff; font-family: "Lyrisma Inter", sans-serif; background: radial-gradient(90% 50% at 10% 0, #5a37a4, transparent 70%), radial-gradient(90% 60% at 100% 40%, #10667f, transparent 70%), radial-gradient(110% 60% at 20% 100%, #7c2a62, transparent 72%), #0a0912; }
+.gk-tor > svg { width: 64px; height: 64px; fill: #fff; }
+.gk-tor h1 { margin: 0; font-size: 38px; font-weight: 800; letter-spacing: -.045em; }
+.gk-tor p { margin: 0 0 14px; max-width: 20em; font-size: 16px; line-height: 1.5; color: rgb(255 255 255 / .84); text-wrap: balance; }
+.gk-tor .gk-leise { padding: 12px 20px; border: 0; background: none; color: rgb(255 255 255 / .8); font: 500 15px/1 "Lyrisma Inter", sans-serif; }
+
+/* Cookie-Abfrage von Spotify im selben Ton */
+.gk-handy #onetrust-banner-sdk { background: rgb(24 24 32 / .94) !important; backdrop-filter: blur(24px); border-radius: 26px 26px 0 0; padding-bottom: var(--gk-ufer); }
+.gk-handy #onetrust-banner-sdk :not(button) { color: rgb(255 255 255 / .86) !important; }
+.gk-handy #onetrust-banner-sdk button:is(#onetrust-accept-btn-handler, #onetrust-reject-all-handler) { background: rgb(255 255 255 / .16) !important; border-color: transparent !important; }
+.gk-handy #onetrust-banner-sdk button { color: #fff !important; }

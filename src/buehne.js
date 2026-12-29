@@ -47,7 +47,8 @@ const buehne = {
       this.knopf('Lyrics-Stil wechseln', 'text-aa', () => setze('stil', E.stil === 'wort' ? 'liste' : 'wort')),
       this.knopf('Lyrics neben dem Cover', 'neben', () => setze('ansicht', E.ansicht === 'seite' ? 'voll' : 'seite')),
       this.einKnopf = this.knopf('Einstellungen', null, () => einstellungen.schalte(), 'pille'));
-    if (!ANDROID) zwei.append(this.knopf('Vollbild', 'corners-out', () => this.vollbild(!document.fullscreenElement)), this.knopf('Schließen', 'x', () => this.schliesse()));
+    if (!ANDROID) zwei.append(this.knopf('Vollbild', 'corners-out', () => this.vollbild(!document.fullscreenElement)));
+    zwei.append(this.knopf('Schließen', 'x', () => this.schliesse()));
     f.append(this.titel, this.wer, lauf, eins, zwei);
     f.querySelectorAll('.gk-k').forEach(b => glas(b, { saum: 12, staerke: 16, unschaerfe: 1.5 }));
     return f;
@@ -126,7 +127,7 @@ const buehne = {
     if (gilt() && this.offen) this.ladeVideo(l, ab.signal);
   },
   async cover(l, gilt) {
-    const c = await ladeCover(l.bild, l.uri).catch(e => { console.debug('[Lyrisma] Cover', e.message); return ohneCover(l); });
+    const c = await ladeCover(l.bild).catch(e => { console.debug('[Lyrisma] Cover', e.message); return ohneCover(l); });
     if (!gilt()) return;
     this.farben = c.farben; this.motiv = { bild: c.klein }; this.wende(); thema.cover(c.url, c.farben.hell);
     if (this.offen) this.motivZeigen();
@@ -223,7 +224,7 @@ const buehne = {
       const k = 0.5 * Math.min(devicePixelRatio, 1.5), fest = E.randArt === 'fest', puls = E.randArt === 'takt' && !ruhig ? b.puls : 0;
       this.gr.groesse(Math.round(br * k), Math.round(ho * k));
       this.randZeit = (this.randZeit || 0) + (fest || ruhig ? 0 : dt * (this.spielt ? 1 + b.energie * 0.8 : 0.4));
-      this.gr.setze({ mass: [this.gr.c.width, this.gr.c.height], zeit: this.randZeit, dicke: (2 + E.randDicke * 0.26) * k, glut: (4 + E.randGlut * 0.9) * k, puls, energie: E.randArt === 'takt' ? b.energie : 0.5, stark: this.spielt ? 1 : 0.6, radius: (ANDROID ? 40 : document.fullscreenElement ? 14 : 10) * k * 2, f1: this.rand1, f2: this.rand2 });
+      this.gr.setze({ mass: [this.gr.c.width, this.gr.c.height], zeit: this.randZeit, dicke: (2 + E.randDicke * 0.26) * k, glut: (4 + E.randGlut * 0.9) * k, puls, energie: E.randArt === 'takt' ? b.energie : 0.5, stark: this.spielt ? 1 : 0.6, radius: (ANDROID ? window.gkEcke ?? 34 : document.fullscreenElement ? 28 : 20) * k, f1: this.rand1, f2: this.rand2 });
       this.gr.male();
     }
     const sek = Math.floor(ms / 1000);

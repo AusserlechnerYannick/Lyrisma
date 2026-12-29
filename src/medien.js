@@ -1,13 +1,10 @@
 // Cover, Canvas-Video und Beat-Daten laden
-// Am Handy kommt das Cover nur klein an, die Adresse des großen nennt Spotifys öffentliche Einbett-Auskunft
-const grosseAdresse = uri => (/^spotify:track:\w{22}$/.test(uri) ? hole(`https://open.spotify.com/oembed?url=${uri}`).then(r => r.json()).then(d => d.thumbnail_url || '') : Promise.resolve(''));
-async function ladeCover(url, uri) {
+async function ladeCover(url) {
   const laden = async (u, opt) => createImageBitmap(await hole(u).then(r => r.blob()), opt);
   if (!url.startsWith('https:')) throw new Error('nicht erreichbar'); // Bilder lokaler Dateien gibt Spotify nicht heraus
   const klein = await laden(url);
   // Spotify hält viele Cover auch in Originalgröße vor
-  const adresse = ANDROID ? grosseAdresse(uri) : Promise.resolve(url);
-  const gross = adresse.then(u => (/ab67616d0000(?:b273|1e02)/.test(u) ? laden(u.replace(/^.*ab67616d0000(?:b273|1e02)/, 'https://i.scdn.co/image/ab67616d000082c1'), { resizeWidth: 1400, resizeHeight: 1400, resizeQuality: 'high' }) : null)).catch(() => null);
+  const gross = (/ab67616d0000(?:b273|1e02)/.test(url) ? laden(url.replace(/^.*ab67616d0000(?:b273|1e02)/, 'https://i.scdn.co/image/ab67616d000082c1'), { resizeWidth: 1400, resizeHeight: 1400, resizeQuality: 'high' }) : Promise.resolve(null)).catch(() => null);
   return { url, klein, gross, farben: farbenVon(klein) };
 }
 function farbenVon(bild) {

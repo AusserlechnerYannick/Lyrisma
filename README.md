@@ -18,12 +18,15 @@ Der Installer nutzt [Spicetify](https://spicetify.app). Fehlt es, bietet er an, 
 
 ## Android
 
-`Lyrisma-…-Android.apk` am Handy öffnen und installieren (ab Android 10). Beim ersten Start „Zugriff erlauben“ tippen und den Schalter einschalten. Android nennt das „Benachrichtigungszugriff“, nur darüber erfährt eine App, was Spotify gerade spielt. Benachrichtigungen liest die App nicht.
+Die App ist das ganze Spotify im Glas-Look: Startseite, Suche, Bibliothek, Playlists, Alben und Wiedergabe, dazu die Lyrics-Anzeige im Vollbild.
 
+`Lyrisma-…-Android.apk` am Handy öffnen und installieren (ab Android 10). Beim ersten Start mit dem eigenen Spotify-Konto anmelden, am besten mit E-Mail. Google lässt die Anmeldung in fremden Apps oft nicht zu.
+
+- **Lyrics öffnen:** „Lyrics“ in der unteren Leiste oder in der großen Wiedergabe-Ansicht, oder die Kachel in den Schnelleinstellungen. Nach unten wischen schließt sie.
+- **Musik:** spielt in der App selbst und läuft im Hintergrund weiter, mit Steuerung am Sperrbildschirm. Aus der App-Übersicht gewischt ist sie aus.
 - **Installation blockiert (Samsung):** Einstellungen → Sicherheit und Datenschutz → Automatischer Blocker kurz ausschalten.
-- **Schalter grau:** App-Info öffnen, oben rechts auf ⋮, dann „Eingeschränkte Einstellungen zulassen“.
 
-Spotify spielt normal weiter, die App zeigt und steuert es. Öffnen geht auch über eine Kachel in den Schnelleinstellungen. Anders als am PC gibt es keine Canvas-Videos, keine Lyrics direkt von Spotify, keinen Leuchtrand im Takt und keinen Glas-Look in Spotify selbst: Das lässt Spotify am Handy nicht zu.
+Darunter läuft der offizielle Webplayer von Spotify. Darum gibt es keine Downloads für offline, und was Spotify ohne Premium im Browser einschränkt, ist auch hier eingeschränkt. Das Passwort geht nur an die Anmeldeseite von Spotify.
 
 ## Bedienen
 
@@ -47,7 +50,7 @@ Gesucht wird bei Spotify, [LRCLIB](https://lrclib.net), [lrc.red](https://lrc.re
 
 Genius braucht einen eigenen, kostenlosen Schlüssel: auf [genius.com/api-clients](https://genius.com/api-clients) anmelden, einen Client anlegen, „Generate Access Token“ klicken und das Ergebnis in den Einstellungen bei „Genius-Schlüssel“ einfügen.
 
-**Datenschutz:** Titel, Interpret, Album und Länge gehen an diese Dienste, aber nur solange die Anzeige offen ist. Jede Quelle lässt sich einzeln abschalten. Einstellungen und Schlüssel bleiben auf dem eigenen PC.
+**Datenschutz:** Titel, Interpret, Album und Länge gehen an diese Dienste, aber nur solange die Anzeige offen ist. Jede Quelle lässt sich einzeln abschalten. Einstellungen und Schlüssel bleiben auf dem eigenen Gerät.
 
 ## Wenn etwas nicht passt
 
@@ -55,7 +58,7 @@ Genius braucht einen eigenen, kostenlosen Schlüssel: auf [genius.com/api-client
 - **Spotify zeigt beim Start „Something went wrong“:** Spotify einmal neu starten. Das passiert Spicetify bei sehr neuen Spotify-Versionen gelegentlich.
 - **Lyrics zu früh oder zu spät:** in den Einstellungen „Zeitversatz“ für diesen Song verschieben.
 
-Getestet mit Spicetify 2.46.7 und Spotify 1.3.12 (Linux). Der Windows-Installer und die Oberfläche von Spotify 1.3.14 für Windows wurden unter Linux geprüft, nicht auf einem echten Windows-PC.
+Getestet mit Spicetify 2.46.7 und Spotify 1.3.12 (Linux). Der Windows-Installer und die Oberfläche von Spotify 1.3.14 für Windows wurden unter Linux geprüft, nicht auf einem echten Windows-PC. Die Android-App wurde in einem Emulator mit den Maßen des Galaxy S24 geprüft, ohne angemeldetes Konto.
 
 ## Selbst bauen
 

@@ -2,7 +2,7 @@
 const S = Spicetify;
 const VERSION = '__VERSION__';
 const SPEICHER = 'lyrisma';
-const ANDROID = __ANDROID__; // die App läuft in einer WebView, bruecke.js spielt dort Spicetify
+const ANDROID = __ANDROID__; // die App läuft in Spotifys Handy-Webplayer, bruecke.js spielt dort Spicetify
 const STANDARD = {
   stil: 'wort', groesse: 100, dicke: 700, schrift: 'inter', farbe: 'album', eigeneFarbe: '#ffb199', position: 'mitte', ansicht: 'voll',
   hervorheben: true, canvas: true, bewegung: 'sanft', grund: 'schwarz', hinterLyrics: 30,
@@ -12,7 +12,7 @@ const STANDARD = {
   spotify: true, lrclib: true, lrcred: true, genius: true, geniusSchluessel: '',
   lyricsAn: true, versatz: {},
 };
-if (ANDROID) Object.assign(STANDARD, { canvas: false, vollbild: false, thema: false, spotify: false, randArt: 'ruhig' }); // gibt Spotify am Handy nicht heraus
+if (ANDROID) Object.assign(STANDARD, { vollbild: false, hinterLyrics: 45 }); // Vollbild macht dort Java
 const E = { ...STANDARD };
 try { Object.assign(E, JSON.parse(S.LocalStorage.get(SPEICHER) || S.LocalStorage.get('glasklang') || '{}')); } catch { /* kaputte Werte: Standard behalten */ } // bis 1.1.0 hieß es Glasklang
 const beobachter = new Set();

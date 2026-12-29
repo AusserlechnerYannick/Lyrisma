@@ -124,7 +124,8 @@
   .gk-stunde { font-size: calc(var(--e) * 15); }
   .gk-liste { padding: 0 7vw; }
   .gk.seite .gk-uhr { opacity: 0; }
-  .gk.seite .gk-text { inset: var(--ku) 0 0 11vw; width: 82vw; }
+  .gk.seite .gk-text { inset: var(--ku) 0 0 11vw; width: 82vw; font-size: calc(var(--e) * 7.3 * var(--gr)); }
+  .gk.seite .gk-liste { font-size: calc(var(--e) * 5 * var(--gr)); }
   .gk.seite .gk-wortstil { padding: 0 0 8vh; transition: opacity .45s, padding .5s var(--weich); }
   .gk.seite:not(.ruhe) .gk-wortstil { padding-bottom: 34vh; }
   .gk.seite:not(.ruhe) .gk-liste { --gk-unten: 46%; }
