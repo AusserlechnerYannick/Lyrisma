@@ -34,7 +34,7 @@ const buehne = {
     this.titel = el('div', 'gk-titel'); this.wer = el('div', 'gk-wer');
     this.lauf = el('input', 'gk-lauf'); Object.assign(this.lauf, { type: 'range', min: 0, max: 1000, value: 0 }); this.lauf.setAttribute('aria-label', 'Stelle im Lied');
     this.lauf.addEventListener('input', () => { this.zieht = true; });
-    this.lauf.addEventListener('change', () => { S.Player.seek(this.lauf.value / 1000 * S.Player.getDuration()); this.zieht = false; });
+    this.lauf.addEventListener('change', () => { S.Player.seek(this.lauf.value / 1000 * laenge()); this.zieht = false; });
     this.links = el('span', 'gk-zeit', '0:00'); this.rechts = el('span', 'gk-zeit', '0:00');
     const lauf = el('div', 'gk-laufzeile'); lauf.append(this.links, this.lauf, this.rechts);
     const eins = el('div', 'gk-knoepfe'), zwei = el('div', 'gk-knoepfe klein');
@@ -49,7 +49,7 @@ const buehne = {
     f.querySelectorAll('.gk-k').forEach(b => glas(b, { saum: 12, staerke: 16, unschaerfe: 1.5 }));
     return f;
   },
-  springe(ms) { S.Player.seek(klemme(S.Player.getProgress() + ms, 0, (S.Player.getDuration() || 1e9) - 500)); },
+  springe(ms) { S.Player.seek(klemme(stelle() + ms, 0, (laenge() || 1e9) - 500)); },
   taste(e) {
     if (!this.offen) { if (e.altKey && e.code === 'KeyG') { e.preventDefault(); this.oeffne(); } return; }
     const feld = e.target.matches?.('input:not([type=range]):not([type=checkbox]), select, textarea');
@@ -142,7 +142,7 @@ const buehne = {
     einstellungen.quelle?.();
   },
   zustand() { // spielt oder Pause
-    this.spielt = !!S.Player.isPlaying();
+    this.spielt = laeuft();
     this.play.replaceChildren(symbol(this.spielt ? 'pause' : 'play')); this.play.setAttribute('aria-label', this.spielt ? 'Pause' : 'Abspielen'); this.play.title = this.play.getAttribute('aria-label');
     if (!this.spielt) this.w.classList.remove('ruhe'); else this.wecke();
     if (this.offen && this.gb.video) { if (this.spielt) this.gb.video.play().catch(() => {}); else this.gb.video.pause(); }
@@ -169,7 +169,7 @@ const buehne = {
     const jetzt = performance.now(), dt = (jetzt - this.vorher) / 1000;
     if (dt < 0.0125) return; // höchstens rund 80 Bilder pro Sekunde
     this.vorher = jetzt;
-    const ms = S.Player.getProgress(), t = ms + versatz(), dauer = S.Player.getDuration() || 1;
+    const ms = stelle(), t = ms + versatz(), dauer = laenge() || 1;
     const b = takt.bei(ms, this.spielt), ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Regie: Pause = Karte, Gesang = Lyrics, lange Pause im Gesang = Cover
     const mitText = E.lyricsAn && !!this.lyr?.zeilen.length;

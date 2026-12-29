@@ -49,6 +49,11 @@ function lied(item = S.Player.data?.item) {
     canvas: m['canvas.fileId'] ? { fileId: m['canvas.fileId'], type: m['canvas.type'], url: m['canvas.url'] } : undefined,
   };
 }
+// Beim Kaltstart hat Spotify noch keinen Zustand, dann werfen Spicetifys eigene Abfragen einen Fehler
+const zustand = () => S.Player.origin?._state;
+const laeuft = () => !!zustand() && S.Player.isPlaying();
+const stelle = () => (zustand() && S.Player.getProgress()) || 0;
+const laenge = () => (zustand() && S.Player.getDuration()) || 0;
 const token = async () => (await S.Platform.AuthorizationAPI.getState()).token.accessToken;
 async function hole(url, opt) {
   const r = await fetch(url, { signal: AbortSignal.timeout(9000), ...opt });

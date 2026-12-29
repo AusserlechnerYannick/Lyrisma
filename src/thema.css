@@ -5,6 +5,7 @@ html.gk-thema {
   --gk-glas: linear-gradient(165deg, rgb(255 255 255 / .1), rgb(255 255 255 / .025) 38%, rgb(255 255 255 / .05)), rgb(13 13 19 / var(--gk-deck));
   --gk-kante: inset 0 0 0 1px rgb(255 255 255 / .09), inset 0 1px 0 rgb(255 255 255 / .2), inset 1px 0 0 rgb(255 255 255 / .05);
   --gk-rund: 22px;
+  --toggle-button-indicator-color: var(--gk-akzent);
   background: #08080c;
 }
 html.gk-thema body { background: transparent !important; }
@@ -51,7 +52,7 @@ html.gk-thema .Root__now-playing-bar .cover-art, html.gk-thema .Root__now-playin
 
 /* Kopfbereiche: keine Farbflächen, klebende Zeilen aus Milchglas */
 html.gk-thema .Root__main-view main [style*="--background-base"]:empty, html.gk-thema .Root__main-view main > div > [style*="background-color"]:empty:first-child { background: none !important; }
-html.gk-thema .main-topBar-background, html.gk-thema .main-trackList-trackListHeaderStuck, html.gk-thema .Root__main-view main > div > div > [style*="--background-base"]:empty:first-child { background: rgb(18 18 25 / .42) !important; backdrop-filter: blur(26px) saturate(1.6); }
+html.gk-thema .main-topBar-background, html.gk-thema .main-trackList-trackListHeader:not([class$="trackListHeader"]), html.gk-thema .Root__main-view main > div > div > [style*="--background-base"]:empty:first-child { background: rgb(18 18 25 / .42) !important; backdrop-filter: blur(26px) saturate(1.6); }
 html.gk-thema .main-topBar-background::after { background: none; }
 html.gk-thema .main-topBar-background { border-radius: var(--gk-rund) var(--gk-rund) 0 0; }
 
@@ -61,13 +62,16 @@ html.gk-thema .view-homeShortcutsGrid-shortcut { border-radius: 14px; background
 html.gk-thema .main-cardImage-imageWrapper:not(.main-cardImage-circular), html.gk-thema .main-cardImage-imageWrapper:not(.main-cardImage-circular) img { border-radius: 14px; }
 html.gk-thema .Root__right-sidebar-peek * { --section-border-radius: 16px !important; }
 html.gk-thema .search-searchCategory-contentArea { --carousel-start-chevron-gradient: transparent !important; --carousel-end-chevron-gradient: transparent !important; --chevrons-button-color: rgb(52 52 62 / .72); --chevrons-button-hover-color: rgb(78 78 92 / .85); --chevrons-button-backdrop-filter: blur(16px) saturate(1.6); }
-html.gk-thema .view-homeShortcutsGrid-equaliserImage, html.gk-thema .main-trackList-playingIcon { filter: grayscale(1) brightness(1.8); }
+html.gk-thema img[src*="equaliser"] { filter: grayscale(1) brightness(1.8); }
 /* Canvas-Video in der rechten Spalte läuft weich aus statt mit harter Kante */
 html.gk-thema .Root__right-sidebar-peek aside [style*="opacity"] > div:has(video) { mask-image: linear-gradient(#000 74%, transparent 97%); }
 /* Lyrics-Seite von Spotify ohne Vollfarbe */
 html.gk-thema .Root__main-view [style*="--lyrics-color-background"] { --lyrics-color-background: transparent !important; }
-/* Künstlerbild: unten weich auslaufend, beim Scrollen ausblenden (--scroll liefert Spotify, 0 bis 1) */
-html.gk-thema .before-scroll-node > div > div { mask-image: linear-gradient(#000 38%, transparent 86%); opacity: calc(1 - var(--scroll, 0) * 1.5); }
+/* Künstlerbild: unten weich auslaufend, beim Scrollen ausblenden */
+html.gk-thema .Root__main-view { timeline-scope: --gk-haupt; }
+html.gk-thema .main-view-container__scroll-node > [data-overlayscrollbars-viewport] { scroll-timeline: --gk-haupt; }
+html.gk-thema .before-scroll-node > div > div { mask-image: linear-gradient(#000 38%, transparent 86%); animation: gk-weg linear both; animation-timeline: --gk-haupt; animation-range: 0 38vh; }
+@keyframes gk-weg { to { opacity: 0; } }
 html.gk-thema .before-scroll-node > [style*="background-color"] { background: none !important; }
 
 /* Menüs, Dialoge und Hinweise */

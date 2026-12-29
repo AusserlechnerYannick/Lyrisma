@@ -11,4 +11,10 @@ buehne.wende(); beiLied(); beiZustand();
 const zeichen = symbol('sparkle', ''); zeichen.setAttribute('width', 16); zeichen.setAttribute('height', 16); zeichen.setAttribute('fill', 'currentColor');
 const knopf = new S.Playbar.Button('Glasklang (Alt+G)', zeichen.outerHTML, () => buehne.oeffne());
 knopf.element.setAttribute('aria-label', 'Glasklang öffnen'); knopf.element.id = 'gk-knopf';
+// Spicetify meldet das Lied beim Start nicht und hängt den Knopf nur einmal ein. Baut Spotify die Leiste neu auf, wäre er weg.
+setInterval(() => {
+  if (!knopf.element.isConnected) document.querySelector('.main-nowPlayingBar-right > div')?.prepend(knopf.element);
+  beiLied();
+  if (buehne.spielt !== laeuft()) beiZustand();
+}, 1000);
 console.info(`[Glasklang] ${VERSION} bereit`);
