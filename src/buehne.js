@@ -18,6 +18,8 @@ const buehne = {
     w.addEventListener('pointermove', e => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 1) this.wecke(); });
     w.addEventListener('pointerdown', () => this.wecke());
     w.addEventListener('focusin', () => this.wecke());
+    // Spotifys React-Aria merkt sich an body jedes Element mit laufendem Übergang, entfernte Buchstaben gäbe es nie wieder frei
+    w.addEventListener('transitionrun', e => e.stopPropagation());
     // Nach einem Mausklick soll die Leertaste pausieren und nicht den letzten Knopf wiederholen (detail = 0 bei Tastatur)
     w.addEventListener('click', e => { if (e.detail && e.target.closest('button, input:not(.gk-text-feld, [type=color])')) w.focus(); });
     addEventListener('keydown', e => this.taste(e), true);
@@ -68,11 +70,16 @@ const buehne = {
     clearTimeout(this.ruheUhr);
     this.ruheUhr = setTimeout(() => { if (!einstellungen.offen && this.spielt && !this.fuss.matches(':has(:focus-visible)')) this.w.classList.add('ruhe'); }, 2800);
   },
+  verloren() { return this.gb.gl.g.isContextLost() || this.gr.g.isContextLost(); },
+  // Zeichenflächen anlegen. Nach einem Grafik-Neustart (Ruhezustand, Treiber-Update) neue nehmen, die alten bleiben schwarz
+  grafik() {
+    if (this.gr && !this.verloren()) return;
+    if (this.gr) for (const n of ['bild', 'randFl']) { const neu = this[n].cloneNode(); this[n].replaceWith(neu); this[n] = neu; }
+    this.gb = new Bildflaeche(this.bild); this.gr = new Gl(this.randFl, RAND, { alpha: true, premultipliedAlpha: true });
+  },
   oeffne() {
     if (this.offen) return;
-    try {
-      this.gb ??= new Bildflaeche(this.bild); this.gr ??= new Gl(this.randFl, RAND, { alpha: true, premultipliedAlpha: true });
-    } catch (e) { S.showNotification(`Glasklang: Grafik nicht verfügbar (${e.message})`, true); return; }
+    try { this.grafik(); } catch (e) { S.showNotification(`Glasklang: Grafik nicht verfügbar (${e.message})`, true); return; }
     this.offen = true; this.w.hidden = false; this.voll = false;
     this.vorherFokus = document.activeElement; this.w.focus();
     setTimeout(() => { document.querySelector('#main').inert = this.offen; }, 600); // erst nach dem Einblenden, kostet kurz Rechenzeit
@@ -93,10 +100,13 @@ const buehne = {
     this.gb.video?.pause();
     setTimeout(() => { if (!this.offen) this.w.hidden = true; }, 420);
   },
+  // Ein Video ohne Seite liefe sonst unsichtbar in Endlosschleife weiter
+  weg(v) { if (v) { if (this.gb.video === v) this.gb.video = null; v.pause(); v.removeAttribute('src'); v.load(); } },
   // Neues Lied: alles laden, Veraltetes verwerfen
   async lied(l) {
     aktuell = l; this.abbruch?.abort();
     const ab = this.abbruch = new AbortController(), gilt = () => !ab.signal.aborted;
+    this.weg(this.motiv?.video);
     this.lyr = null; this.textUri = null; this.quelleText = ''; this.setzeLyrics();
     this.titel.textContent = l?.titel || 'Nichts läuft'; this.wer.textContent = l?.kuenstler.join(', ') || '';
     this.zettel.textContent = l ? `${l.titel} · ${l.kuenstler.join(', ')}` : '';
@@ -160,7 +170,7 @@ const buehne = {
     this.uhr.hidden = !E.uhr;
     if (['stil', 'groesse', 'dicke', 'schrift', 'symbole', 'hervorheben', 'position'].includes(name)) this.setzeLyrics();
     if (['spotify', 'lrclib', 'lrcred', 'genius', 'geniusSchluessel'].includes(name)) { lyricsLager.clear(); this.textUri = null; if (this.offen) this.ladeText(); }
-    if (name === 'canvas' && aktuell) { if (E.canvas) this.ladeVideo(aktuell, this.abbruch.signal); else if (this.motiv?.video) { this.motiv = { bild: this.motiv.bild }; if (this.offen) this.gb.zeige(this.motiv.bild); } }
+    if (name === 'canvas' && aktuell) { if (E.canvas) this.ladeVideo(aktuell, this.abbruch.signal); else if (this.motiv?.video) { this.weg(this.motiv.video); this.motiv = { bild: this.motiv.bild }; if (this.offen) this.gb.zeige(this.motiv.bild); } }
     if (['thema', 'unschaerfe', 'deckkraft'].includes(name)) thema.wende();
   },
   schleife() {
@@ -169,6 +179,7 @@ const buehne = {
     const jetzt = performance.now(), dt = (jetzt - this.vorher) / 1000;
     if (dt < 0.0125) return; // höchstens rund 80 Bilder pro Sekunde
     this.vorher = jetzt;
+    if (this.verloren()) { try { this.grafik(); if (this.motiv) this.motivZeigen(); } catch { this.vorher = jetzt + 500; } return; }
     const ms = stelle(), t = ms + versatz(), dauer = laenge() || 1;
     const b = takt.bei(ms, this.spielt), ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Regie: Pause = Karte, Gesang = Lyrics, lange Pause im Gesang = Cover
