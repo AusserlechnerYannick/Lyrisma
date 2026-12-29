@@ -1,0 +1,28 @@
+Lyrisma für Spotify (macOS)
+
+1. Spotify von https://www.spotify.com/download/mac/ einmal öffnen und anmelden.
+2. Die ZIP-Datei doppelklicken, daraus wird der Ordner "Lyrisma".
+3. Das Programm "Terminal" öffnen (Cmd+Leertaste, "Terminal" tippen, Eingabe).
+4. Im Terminal  bash  und ein Leerzeichen tippen, dann die Datei install.sh aus dem
+   Ordner in das Terminal-Fenster ziehen und Eingabe drücken.
+5. Öffnen: Funkel-Symbol unten rechts in der Spotify-Leiste oder Option+G.
+
+Fehlt Spicetify, bietet das Skript an, es zu holen: Eingabe drücken. Die Frage nach
+dem "Marketplace" am Ende kann man mit  n  ablehnen, Lyrisma braucht ihn nicht.
+
+Ohne Terminal: Installieren.command doppelklicken. macOS blockiert die Datei beim ersten
+Mal, weil sie nicht bei Apple angemeldet ist. Dann Systemeinstellungen, "Datenschutz &
+Sicherheit", ganz unten "Dennoch öffnen".
+
+"macOS lässt das Terminal Spotify nicht ändern": Systemeinstellungen, "Datenschutz &
+Sicherheit", "App-Verwaltung", Terminal einschalten, Terminal mit Cmd+Q beenden und
+noch einmal ab Schritt 3.
+
+Nach einem Spotify-Update: Schritte 3 und 4 noch einmal.
+Entfernen: genauso, aber mit entfernen.sh (oder Entfernen.command doppelklicken).
+
+Lyrics von Genius: kostenlosen Schlüssel von https://genius.com/api-clients
+in den Einstellungen der Anzeige eintragen.
+
+Die Anzeige kennt zwei Ansichten: volles Bild oder Lyrics neben dem Cover
+(Knopf neben "Einstellungen").

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Baut Lyrisma über Spicetify in Spotify ein. Nach einem Spotify-Update einfach erneut starten.
+# Baut Lyrisma über Spicetify in Spotify ein, unter Linux und macOS. Nach einem Spotify-Update einfach erneut starten.
 set -u
+mac=; lief=; [ "$(uname)" != Darwin ] || mac=1
 hier=$(cd "$(dirname "$0")" && pwd)
 sag() { printf '\n\033[1;36m%s\033[0m\n' "$*"; }
 raus() { printf '\n\033[1;31m%s\033[0m\n' "$*" >&2; exit 1; }
@@ -28,6 +29,21 @@ if [ ! -w "$spotify" ] || [ ! -w "$spotify/Apps" ]; then
   sudo chown "$(id -un)" "$spotify" && sudo chown -R "$(id -un)" "$spotify/Apps" || raus "Ohne Schreibrecht geht es nicht."
 fi
 
+if [ -n "$mac" ]; then
+  [ -f "$HOME/Library/Application Support/Spotify/prefs" ] || raus "Bitte Spotify einmal öffnen, anmelden und dann hier erneut starten."
+  # macOS schützt Programme vor Änderungen durch andere, auch wenn die Dateien dem Benutzer gehören
+  if ! touch "$spotify/Apps/.lyrisma" 2>/dev/null; then
+    open 'x-apple.systempreferences:com.apple.preference.security?Privacy_AppBundles'
+    raus "macOS lässt das Terminal Spotify nicht ändern. In den Systemeinstellungen unter „Datenschutz & Sicherheit“, „App-Verwaltung“ das Terminal einschalten, das Terminal ganz beenden und dann hier erneut starten."
+  fi
+  rm -f "$spotify/Apps/.lyrisma"
+  if pgrep -x Spotify >/dev/null; then
+    sag "Spotify wird kurz geschlossen und danach wieder geöffnet."
+    lief=1; pkill -x Spotify
+    for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -x Spotify >/dev/null || break; sleep 1; done
+  fi
+fi
+
 sag "Baue Lyrisma in Spotify ein …"
 mkdir -p "$daten/Extensions" && cp "$hier/lyrisma.js" "$daten/Extensions/lyrisma.js" || raus "Konnte nicht nach $daten/Extensions kopieren."
 protokoll=$(mktemp); trap 'rm -f "$protokoll"' EXIT
@@ -36,5 +52,6 @@ protokoll=$(mktemp); trap 'rm -f "$protokoll"' EXIT
   || { cat "$protokoll"; raus "Spicetify meldet einen Fehler, siehe oben."; }
 
 sag "Fertig."
+if [ -n "$lief" ]; then open -a "${spotify%/Contents/Resources}"; fi
 if pgrep -x spotify >/dev/null; then echo "Spotify bitte einmal ganz schließen und neu öffnen."; fi
-echo "Öffnen: Funkel-Symbol unten rechts in der Spotify-Leiste oder Alt+G."
+echo "Öffnen: Funkel-Symbol unten rechts in der Spotify-Leiste oder $([ -n "$mac" ] && echo 'Option+G (⌥G)' || echo 'Alt+G')."

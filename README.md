@@ -1,6 +1,6 @@
 # Lyrisma
 
-Erweiterung für die Spotify-App am PC (Linux und Windows) und eine eigene App für Android. Am PC öffnet ein Klick in der Spotify-Leiste eine Vollbild-Anzeige mit bewegtem Albumcover oder Canvas-Video, animierten Lyrics und einem Leuchtrand im Takt. Dazu bekommt ganz Spotify einen Look aus dunklem Glas in den Farben des Albums, abschaltbar in den Einstellungen.
+Erweiterung für die Spotify-App am PC (Linux, Windows und macOS) und eine eigene App für Android. Am PC öffnet ein Klick in der Spotify-Leiste eine Vollbild-Anzeige mit bewegtem Albumcover oder Canvas-Video, animierten Lyrics und einem Leuchtrand im Takt. Dazu bekommt ganz Spotify einen Look aus dunklem Glas in den Farben des Albums, abschaltbar in den Einstellungen.
 
 ## Installieren
 
@@ -10,11 +10,22 @@ Alle Pakete liegen unter [Releases](../../releases). Spotify muss installiert, e
 
 **Windows:** `Lyrisma-…-Windows.zip` ganz entpacken und `Installieren.bat` doppelklicken, nicht als Administrator. Meldet Windows „Der Computer wurde durch Windows geschützt“: auf „Weitere Informationen“ und „Trotzdem ausführen“ klicken. Spotify muss von [spotify.com](https://www.spotify.com/download/windows/) stammen, nicht aus dem Microsoft Store.
 
+**macOS** (Apple-Chip und Intel): Spotify muss von [spotify.com](https://www.spotify.com/download/mac/) stammen.
+
+1. `Lyrisma-…-macOS.zip` doppelklicken, daraus wird der Ordner `Lyrisma`.
+2. „Terminal“ öffnen (⌘+Leertaste, „Terminal“ tippen, Eingabe).
+3. `bash` und ein Leerzeichen tippen, die Datei `install.sh` aus dem Ordner in das Terminal-Fenster ziehen, Eingabe drücken.
+4. Fragt das Skript nach Spicetify: Eingabe drücken. Die Frage nach dem „Marketplace“ kann man mit `n` ablehnen, Lyrisma braucht ihn nicht.
+5. Spotify öffnen, dann das Funkel-Symbol unten rechts oder Option+G (⌥G).
+
+- **„macOS lässt das Terminal Spotify nicht ändern“:** Systemeinstellungen → Datenschutz & Sicherheit → App-Verwaltung → Terminal einschalten. Das Terminal mit ⌘Q beenden und ab Schritt 2 wiederholen.
+- **Lieber doppelklicken:** `Installieren.command` macht dasselbe. macOS blockiert die Datei beim ersten Mal, weil sie nicht bei Apple angemeldet ist. Dann Systemeinstellungen → Datenschutz & Sicherheit → ganz unten „Dennoch öffnen“.
+
 Der Installer nutzt [Spicetify](https://spicetify.app). Fehlt es, bietet er an, es mit dem offiziellen Skript zu holen.
 
 **Nach einem Spotify-Update** ist die Erweiterung am PC weg. Dann den Installer einfach noch einmal starten.
 
-**Entfernen:** `./entfernen.sh` oder `Entfernen.bat`. Spicetify und andere Erweiterungen bleiben.
+**Entfernen:** `./entfernen.sh` (Linux), `Entfernen.bat` (Windows) oder `entfernen.sh` wie oben ins Terminal ziehen (macOS). Spicetify und andere Erweiterungen bleiben.
 
 ## Android
 
@@ -42,7 +53,7 @@ Lyrisma ist kein Produkt von Spotify und nutzt deren Web-Schnittstellen, die sic
 
 | Taste | Wirkung |
 |---|---|
-| Funkel-Symbol in der Leiste oder Alt+G | Anzeige öffnen, Alt+G schließt sie auch |
+| Funkel-Symbol in der Leiste oder Alt+G (Mac: Option+G) | Anzeige öffnen, dieselbe Taste schließt sie auch |
 | Leertaste | Pause und weiter |
 | Pfeil links, rechts | 5 Sekunden springen |
 | F | Vollbild ein und aus |
@@ -68,7 +79,7 @@ Genius braucht einen eigenen, kostenlosen Schlüssel: auf [genius.com/api-client
 - **Spotify zeigt beim Start „Something went wrong“:** Spotify einmal neu starten. Das passiert Spicetify bei sehr neuen Spotify-Versionen gelegentlich.
 - **Lyrics zu früh oder zu spät:** in den Einstellungen „Zeitversatz“ für diesen Song verschieben.
 
-Getestet mit Spicetify 2.46.7 und Spotify 1.3.12 (Linux). Der Windows-Installer und die Oberfläche von Spotify 1.3.14 für Windows wurden unter Linux geprüft, nicht auf einem echten Windows-PC. Die Android-App wurde in einem Emulator mit den Maßen des Galaxy S24 geprüft, mit nachgestelltem Konto und nachgestellter Spotify-App.
+Getestet mit Spicetify 2.46.7 und Spotify 1.3.12 (Linux). Der Windows-Installer und die Oberfläche von Spotify 1.3.14 für Windows wurden unter Linux geprüft, nicht auf einem echten Windows-PC. Einbau, Neustart und Entfernen unter macOS liefen auf echten Macs mit Apple-Chip und Intel (Spotify 1.3.14), dort aber ohne Anmeldung, die Anzeige selbst wurde auf dem Mac also noch nicht gesehen. Die Android-App wurde in einem Emulator mit den Maßen des Galaxy S24 geprüft, mit nachgestelltem Konto und nachgestellter Spotify-App.
 
 ## Selbst bauen
 
