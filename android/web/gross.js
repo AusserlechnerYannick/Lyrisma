@@ -75,7 +75,7 @@ const oberflaeche = {
     document.querySelectorAll('.ly-knopfreihe .ly-start').forEach(b => { const hier = s.kontext && b.dataset.kontext === s.kontext; this.knopf(b, s.laedt === b.dataset.kontext ? 'laedt' : hier && s.spielt ? 'pause' : 'play', hier && s.spielt ? 'Pause' : 'Abspielen'); });
     document.querySelectorAll('.ly-misch').forEach(b => { b.classList.toggle('an', !!s.mischen); b.setAttribute('aria-pressed', !!s.mischen); });
     gross.wieder.classList.toggle('an', s.wiederholen > 0); this.knopf(gross.wieder, s.wiederholen === 2 ? 'repeat-once' : 'repeat', ['Wiederholen', 'Playlist wird wiederholt', 'Song wird wiederholt'][s.wiederholen]);
-    for (const b of [leiste.plus, gross.plus]) { this.knopf(b, s.gemerkt ? 'check-circle' : 'plus-circle', s.gemerkt ? 'Playlist wählen' : 'Zu Lieblingssongs hinzufügen'); b.classList.toggle('an', s.gemerkt); }
+    for (const b of [leiste.plus, gross.plus]) { this.knopf(b, s.gemerkt ? 'check-circle' : 'plus-circle', 'Zur Playlist hinzufügen'); b.classList.toggle('an', s.gemerkt); }
     gross.kopfzeile(); const g = verbund.geraete[s.fern]; gross.geraet.lastChild.textContent = g?.name || ''; gross.geraet.classList.toggle('an', !!g);
   },
   knopf(b, sym, name) { if (b.dataset.sym !== sym) { b.dataset.sym = sym; b.replaceChildren(sym === 'laedt' ? el('i', 'ly-kreis') : symbol(sym)); } b.setAttribute('aria-label', name); },

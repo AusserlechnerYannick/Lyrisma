@@ -40,7 +40,7 @@ Object.assign(window, {
   gkRaender(oben, unten, ecke, tippt) { const w = document.documentElement; w.classList.toggle('ly-tippt', !!tippt); w.style.setProperty('--gk-himmel', `${oben}px`); w.style.setProperty('--gk-ufer', `${unten}px`); window.gkEcke = ecke; },
   gkOeffne() { tor.remove(); buehne.oeffne(); },
   gkGross() { if (!buehne.offen) gross.oeffne(); },
-  gkDazu() { const i = spieler.item; if (!i) return melde('Es läuft kein Song.'); hinzufuegen(infos.get(i.uri) || { uri: i.uri, art: 'track', name: i.name, zusatz: i.artists.map(a => a.name).join(', '), bild: i.images[0].url }); },
+  gkDazu: plus,
   gkDa(da) { if (!da) { verbund.trenne(); return; } pruefeTor(); verbund.verbinde(); if (Date.now() - geladen > 10 * 60e3) frisch(); },
   gkZurueck() {
     if (einstellungen.offen) einstellungen.schalte(false); else if (buehne.offen) buehne.schliesse(); else if (blatt.offen) blatt.schliesse(); else if (konto.offen) konto.schliesse(); else if (gross.offen) gross.schliesse(); else return zurueckSeite();

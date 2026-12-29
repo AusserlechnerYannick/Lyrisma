@@ -182,14 +182,10 @@ async function hinzufuegen(d) {
   };
   let uhr; feld.addEventListener('input', () => { clearTimeout(uhr); uhr = setTimeout(lade, 250); }); lade();
 }
-/** Der Plus-Knopf wie in Spotify: zuerst Lieblingssongs, ist der Song dort schon, die Auswahl der Playlists. */
-async function plus() {
-  const i = spieler.item; if (!i) return;
-  const d = infos.get(i.uri) || { uri: i.uri, art: 'track', name: i.name, zusatz: i.artists.map(a => a.name).join(', '), bild: i.images[0].url };
-  if (spieler.gemerkt || !zugang.an || !navigator.onLine) return hinzufuegen(d);
-  spieler.gemerkt = true; oberflaeche.stand();
-  try { await merke(i.uri, true); melde('Zu Lieblingssongs hinzugefügt', 'Ändern', () => hinzufuegen(d)); }
-  catch (e) { spieler.gemerkt = false; oberflaeche.stand(); melde(`Ging nicht: ${e.message}`); }
+/** Plus-Knopf in App und Widget: öffnet gleich die Auswahl der Playlists. */
+function plus() {
+  const i = spieler.item; if (!i) return melde('Es läuft kein Song.');
+  hinzufuegen(infos.get(i.uri) || { uri: i.uri, art: 'track', name: i.name, zusatz: i.artists.map(a => a.name).join(', '), bild: i.images[0].url });
 }
 
 function geraeteWahl() {
