@@ -2,7 +2,7 @@
 const S = Spicetify;
 const VERSION = '__VERSION__';
 const SPEICHER = 'lyrisma';
-const ANDROID = __ANDROID__; // die App läuft in Spotifys Handy-Webplayer, bruecke.js spielt dort Spicetify
+const ANDROID = __ANDROID__; // die App hat eine eigene Oberfläche, bruecke.js spielt dort Spicetify
 const STANDARD = {
   stil: 'wort', groesse: 100, dicke: 700, schrift: 'inter', farbe: 'album', eigeneFarbe: '#ffb199', position: 'mitte', ansicht: 'voll',
   hervorheben: true, canvas: true, bewegung: 'sanft', grund: 'schwarz', hinterLyrics: 30,

@@ -1,15 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.ausserlechneryannick.lyrics">
   <uses-permission android:name="android.permission.INTERNET" />
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <queries><package android:name="com.spotify.music" /></queries>
   <application android:label="@string/name" android:icon="@mipmap/symbol" android:theme="@style/Schwarz" android:allowBackup="false" android:hardwareAccelerated="true">
     <activity android:name=".Anzeige" android:exported="true" android:launchMode="singleTask" android:screenOrientation="fullUser"
       android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale">
       <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
     </activity>
-    <service android:name=".Wiedergabe" android:exported="false" android:foregroundServiceType="mediaPlayback" android:stopWithTask="false" />
+    <service android:name=".Lauscher" android:exported="false" android:label="Lyrisma: Spotify steuern" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+      <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+      <meta-data android:name="android.service.notification.disabled_filter_types" android:value="conversations|alerting|ongoing|silent" />
+    </service>
+    <receiver android:name=".Widget" android:exported="false" android:label="Lyrisma">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget" />
+    </receiver>
     <service android:name=".Kachel" android:exported="true" android:label="Lyrics" android:icon="@drawable/funke" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
       <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
     </service>

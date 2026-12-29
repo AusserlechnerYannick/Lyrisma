@@ -1,38 +1,56 @@
-// Prüft die Brücke der Android-App: Spotifys Zustandsspeicher rein, Mediensteuerung raus, dazu die Einträge der Bibliothek
+// Prüft die Android-App ohne Handy: wer den Stand bestimmt, welcher Weg einen Song startet und wie Spotifys Antworten gelesen werden
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const lies = n => readFileSync(new URL(`../android/web/${n}.js`, import.meta.url), 'utf8');
-const befehle = [], tun = Object.fromEntries(['play', 'pause', 'seekto', 'nexttrack'].map(n => [n, d => befehle.push([n, d.seekTime])]));
-let jetzt = 0, playback = { current: null }, ruf;
-const S = new Function('window', 'performance', 'klemme', 'document', `${lies('bruecke')}\nreturn Spicetify;`)({ gkFrueh: { tun, zugang: {} } }, { now: () => jetzt }, (x, a, b) => Math.min(b, Math.max(a, x)), {});
-const { eintrag, pfadVon } = new Function(`${lies('bibliothek')}\nreturn { eintrag, pfadVon };`)();
-const setze = p => { playback = { ...playback, ...p }; ruf(); };
-const stand = (position, paused = false) => ({ paused, position, duration: 60000, track_window: { current_track: { uri: 'spotify:track:abc', name: 'Probe', artists: [{ name: 'Eins' }], album: { name: 'A', images: [{ url: 'gross', width: 640 }, { url: 'klein', width: 64 }] }, duration_ms: 60000 }, next_tracks: [] } });
-S.verbinde({ getState: () => ({ playback }), subscribe: f => { ruf = f; } });
+const ID = 'spotify:track:4uLU6hMCjMI75M1A2tKUQC', ZWEI = 'spotify:track:0Fusk8kkbsfbjUmHIB4Yie', LISTE = 'spotify:playlist:37i9dQZF1DXcBWIGoYBM5M';
+/** Spieler mit nachgestelltem Handy, Connect und Uhr. */
+function baue({ hier = true, wirkt = true } = {}) {
+  const w = { uhr: 0, handy: [], fern: [], gesucht: [], hinweise: [], fenster: {} };
+  const Handy = { wach() {}, wecke: () => w.handy.push('wecke'), spotifyDa: () => true, befehl: (n, x) => w.handy.push([n, x]), spieleUri: u => { w.handy.push(['uri', u]); w.fenster.gkWeg('app'); }, inSpotify() {} };
+  const verbund = { stand: null, aktiv: '', an: true, geraete: {}, hier: () => (hier ? { device_id: 'ich' } : null), verbinde() {}, async sende(ziel, b) { w.fern.push([ziel, b.endpoint, b.context?.uri, b.options?.skip_to?.track_uri, b.value]); if (b.endpoint === 'play' && wirkt) { this.aktiv = ziel; this.stand = { context_uri: b.context.uri, track: { uri: b.options.skip_to?.track_uri || ID }, is_playing: true, timestamp: Date.now(), position_as_of_timestamp: 0, duration: 1000 }; w.spieler.mische(); } } };
+  const frage = async (name, v) => { if (name === 'lookup') { w.gesucht.push(...v.uris); return { lookup: v.uris.map(u => ({ _uri: u, data: { name: `Song ${u.slice(-4)}`, artists: { items: [{ uri: 'spotify:artist:x', profile: { name: 'Wer' } }] }, albumOfTrack: { uri: 'spotify:album:x', name: 'Album', coverArt: { sources: [{ url: 'https://b', width: 640 }] } }, duration: { totalMilliseconds: 1000 } } })) }; } return { lookup: v.uris.map(() => ({ data: { saved: true } })) }; };
+  const el = () => ({ body: null }), DOMParser = class { parseFromString(t) { return { body: { textContent: t.replace(/<[^>]+>/g, '') } }; } };
+  const kopf = lies('bauteile').split('\nfunction bildchen')[0].split('\n').filter(z => !/^const (taste|zeichen) /.test(z)).join('\n');
+  const kern = readFileSync(new URL('../src/kern.js', import.meta.url), 'utf8').split('\n').find(z => z.startsWith('const bildUrl'));
+  const r = new Function('window', 'performance', 'klemme', 'warte', 'Handy', 'verbund', 'frage', 'oberflaeche', 'melde', 'notiere', 'zugang', 'navigator', 'DOMParser', 'el', `${kern}\n${kopf}\n${lies('spieler')}\nreturn { spieler, ding, infos };`)(w.fenster, { now: () => w.uhr }, (x, a, b) => Math.min(b, Math.max(a, x)), async ms => { w.uhr += ms; }, Handy, verbund, frage, { lied() {}, cover() {}, stand() {} }, t => w.hinweise.push(t), () => {}, { an: true }, { onLine: true }, DOMParser, el);
+  return Object.assign(w, r, { verbund });
+}
+const ruhe = () => new Promise(r => setTimeout(r, 5));
+const lied = (mehr = {}) => ({ da: true, id: ID, titel: 'Probe', wer: 'Eins, Zwei', album: 'A', bild: 'https://c', dauer: 60000, ms: 1000, spielt: true, ...mehr });
 
-test('Stelle läuft mit, hält in der Pause und beim Nachladen und endet am Songende', () => {
-  setze({ current: stand(1000) }); jetzt += 500; assert.equal(S.Player.getProgress(), 1500);
-  setze({ isBuffering: true }); jetzt += 900; assert.equal(S.Player.getProgress(), 1500);
-  setze({ isBuffering: false }); jetzt += 100; assert.equal(S.Player.getProgress(), 1600);
-  jetzt += 1e6; assert.equal(S.Player.getProgress(), 60000);
-  setze({ current: stand(2000, true) }); jetzt += 500; assert.equal(S.Player.getProgress(), 2000);
+test('Stelle läuft mit, hält in der Pause und endet am Songende', () => {
+  const w = baue(); w.spieler.vomHandy(lied()); w.uhr += 500; assert.equal(w.spieler.stelle(), 1500);
+  w.uhr += 1e6; assert.equal(w.spieler.stelle(), 60000);
+  w.spieler.vomHandy(lied({ spielt: false, ms: 2000 })); w.uhr += 500; assert.equal(w.spieler.stelle(), 2000);
 });
-test('Lied kommt mit Bildern von klein nach groß an, ohne Lied ist es leer', () => {
-  assert.equal(S.Player.data.item.uri, 'spotify:track:abc');
-  assert.deepEqual(S.Player.data.item.images.map(b => b.url), ['klein', 'gross']);
-  setze({ current: null }); assert.equal(S.Player.data.item, null);
+test('Unbekannte Songs werden einmal gesucht und nie in einer Endlosschleife', async () => {
+  const w = baue(); w.spieler.vomHandy(lied({ id: '', titel: 'Eigene Datei' })); await ruhe();
+  assert.match(w.spieler.item.uri, /^spotify:local:Eigene Datei/); assert.deepEqual(w.gesucht, []); assert.equal(w.spieler.item.artists.length, 2);
+  w.spieler.vomHandy(lied()); await ruhe(); w.spieler.vomHandy(lied()); await ruhe(); assert.deepEqual(w.gesucht, [ID]); assert.equal(w.spieler.item.artists[0].uri, 'spotify:artist:x');
 });
-test('Befehle gehen an die Mediensteuerung, die Stelle in Sekunden', () => {
-  setze({ current: stand(0, true) }); S.Player.togglePlay(); S.Player.seek(1500); S.Player.next(); S.Player.back();
-  assert.deepEqual(befehle, [['play', undefined], ['seekto', 1.5], ['nexttrack', undefined]]);
+test('Läuft ein anderes Gerät, gilt dessen Stand und Befehle gehen dorthin', async () => {
+  const w = baue(); w.spieler.vomHandy(lied()); Object.assign(w.verbund, { aktiv: 'pc', stand: { track: { uri: ZWEI }, is_playing: true, timestamp: Date.now(), position_as_of_timestamp: 5, duration: 1000 } }); w.spieler.mische(); await ruhe();
+  assert.equal(w.spieler.item.uri, ZWEI); w.spieler.tue('pause'); await ruhe(); assert.deepEqual(w.fern, [['pc', 'pause', undefined, undefined, undefined]]); assert.deepEqual(w.handy, []);
+  Object.assign(w.verbund, { aktiv: '', stand: null }); w.spieler.mische(); w.spieler.tue('weiter'); assert.equal(w.spieler.item.uri, ID); assert.deepEqual(w.handy, [['weiter', 0]]);
 });
-test('Bibliothek: Einträge und ihre Seiten, Unbekanntes fällt weg', () => {
-  const e = d => eintrag({ item: { data: d } });
-  assert.equal(e({ __typename: 'PseudoPlaylist', uri: 'spotify:user:x:collection', count: 3 }).name, 'Lieblingssongs');
-  assert.equal(e({ __typename: 'Album', uri: 'spotify:album:1', name: 'B', artists: { items: [{ profile: { name: 'C' } }] } }).zusatz, 'Album · C');
-  assert.equal(e({ __typename: 'Folder', uri: 'spotify:user:x:folder:1', name: 'D' }).ordner, true);
-  assert.equal(e({ __typename: 'Neu', uri: 'x' }), null); assert.equal(eintrag({}), null);
-  assert.deepEqual(['spotify:playlist:a1', 'spotify:user:x:collection', 'spotify:folder:1'].map(pfadVon), ['/playlist/a1', '/collection/tracks', null]);
+test('Song aus einer Playlist startet über Connect, sonst über die Spotify-App', async () => {
+  const w = baue(); await w.spieler.spiele(LISTE, { uri: ZWEI }); assert.deepEqual(w.fern, [['ich', 'play', LISTE, ZWEI, undefined]]); assert.deepEqual(w.handy, []); assert.equal(w.spieler.laedt, '');
+  const ohne = baue({ hier: false }); await ohne.spieler.spiele(LISTE, { uri: ZWEI }); assert.deepEqual(ohne.handy, ['wecke', ['uri', ZWEI]]); assert.ok(ohne.uhr < 9000);
+  const taub = baue({ wirkt: false }); await taub.spieler.spiele(LISTE, { uri: ZWEI }); assert.deepEqual(taub.handy, [['uri', ZWEI]]); await ruhe(); assert.equal(taub.spieler.laedt, '');
+});
+test('Läuft schon etwas und der neue Song startet nicht, greift der Ersatzweg. Eine andere Fassung gilt als gestartet', async () => {
+  const w = baue({ wirkt: false }); w.spieler.vomHandy(lied()); await w.spieler.spiele(ZWEI); assert.deepEqual(w.handy, [['uri', ZWEI]]); await ruhe(); assert.equal(w.spieler.laedt, '');
+  const n = baue({ wirkt: false }), sende = n.verbund.sende; n.spieler.vomHandy(lied()); n.verbund.sende = async (...a) => { await sende.apply(n.verbund, a); n.spieler.vomHandy(lied({ id: 'spotify:track:1111111111111111111111' })); };
+  await n.spieler.spiele(LISTE, { uri: ZWEI }); assert.deepEqual(n.handy, []); assert.equal(n.spieler.laedt, '');
+});
+test('Einträge aus allen Verpackungen, Unbekanntes fällt weg', () => {
+  const { ding } = baue(), t = { __typename: 'Track', uri: ID, name: 'T', artists: { items: [{ uri: 'a', profile: { name: 'C' } }] } };
+  for (const e of [{ itemV2: { data: t }, uid: 'u' }, { track: { _uri: ID, data: { ...t, uri: undefined } }, uid: 'u' }, { track: t, uid: 'u' }]) { const d = ding(e); assert.deepEqual([d.uri, d.uid, d.name, d.zusatz], [ID, 'u', 'T', 'C']); }
+  assert.equal(ding({ item: { data: { uri: 'spotify:user:x:collection', name: 'Liked', count: 1234 } } }).zusatz, 'Playlist · 1.234 Songs');
+  assert.equal(ding({ content: { data: { uri: 'spotify:album:1', name: 'B', type: 'EP', artists: { items: [{ profile: { name: 'C' } }] } } } }).zusatz, 'EP · C');
+  assert.equal(ding({ item: { data: { uri: 'spotify:user:x:folder:1', name: 'D', playlistCount: 2 } } }).art, 'ordner');
+  assert.equal(ding({ entity: { _uri: ID, data: { uri: ID, identityTrait: { name: 'N', contributors: { items: [{ name: 'C' }] } } } } }).zusatz, 'C');
+  assert.equal(ding({ content: { data: { __typename: 'NotFound' } } }), null); assert.equal(ding(null), null);
 });

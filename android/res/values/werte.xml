@@ -1,7 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="name">Lyrisma</string>
+  <string name="widget">Was läuft, mit Zurück, Pause, Weiter und zur Playlist hinzufügen</string>
+  <color name="nacht">#ff0b0b12</color>
   <style name="Schwarz" parent="android:Theme.Material.NoActionBar">
     <item name="android:windowBackground">@android:color/black</item>
+  </style>
+  <style name="WidgetKnopf">
+    <item name="android:layout_width">38dp</item>
+    <item name="android:layout_height">48dp</item>
+    <item name="android:padding">8dp</item>
+    <item name="android:scaleType">fitCenter</item>
+    <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
   </style>
 </resources>

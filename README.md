@@ -18,15 +18,24 @@ Der Installer nutzt [Spicetify](https://spicetify.app). Fehlt es, bietet er an, 
 
 ## Android
 
-Die App ist das ganze Spotify im Glas-Look: Startseite, Suche, Bibliothek, Playlists, Alben und Wiedergabe, dazu die Lyrics-Anzeige im Vollbild.
+Eine eigene Oberfläche im Glas-Look, aufgebaut wie Spotify: Start, Suche, Bibliothek, Playlists mit Suche und Sortierung, Alben, Künstler, Podcasts, große Wiedergabe mit Lyrics, Zuletzt gehört, Hörstatistik und Abo. Dazu ein 4x1-Widget und eine Kachel für die Lyrics.
 
-`Lyrisma-…-Android.apk` am Handy öffnen und installieren (ab Android 10). Beim ersten Start mit dem eigenen Spotify-Konto anmelden, am besten mit E-Mail. Google lässt die Anmeldung in fremden Apps oft nicht zu.
+**Den Ton spielt die installierte Spotify-App.** Lyrisma steuert sie nur. Darum gelten die eigenen Downloads und die dort gewählte Tonqualität, nichts wird doppelt geladen, und am Sperrbildschirm erscheint Spotifys eigene Anzeige.
 
-- **Lyrics öffnen:** „Lyrics“ in der unteren Leiste oder in der großen Wiedergabe-Ansicht, oder die Kachel in den Schnelleinstellungen. Nach unten wischen schließt sie.
-- **Musik:** spielt in der App selbst und läuft im Hintergrund weiter, mit Steuerung am Sperrbildschirm. Aus der App-Übersicht gewischt ist sie aus.
+1. `Lyrisma-…-Android.apk` am Handy öffnen und installieren (ab Android 10).
+2. In Lyrisma bei Spotify anmelden, am besten mit E-Mail. Google lässt die Anmeldung in fremden Apps oft nicht zu. Das Passwort geht nur an die Anmeldeseite von Spotify.
+3. „Zugriff erlauben“ antippen und den Schalter bei Lyrisma einschalten. Android nennt das Benachrichtigungszugriff und gibt nur damit die Steuerung einer anderen App frei. Lyrisma liest keine Benachrichtigungen.
+
+- **Schalter ist grau:** Einstellungen → Apps → Lyrisma → oben rechts ⋮ → „Eingeschränkte Einstellungen zulassen“, dann Schritt 3 wiederholen.
 - **Installation blockiert (Samsung):** Einstellungen → Sicherheit und Datenschutz → Automatischer Blocker kurz ausschalten.
+- **Lyrics:** Mikrofon-Knopf in der großen Wiedergabe. Ihr Aussehen stellt man dort unter „Einstellungen“ ein.
+- **Zur Playlist hinzufügen:** Der Plus-Knopf legt den Song zu den Lieblingssongs, noch einmal antippen öffnet die Auswahl der Playlists.
+- **Widget:** lange auf den Startbildschirm drücken → Widgets → Lyrisma.
+- **Jam:** Konto-Bild oben links → „Jam beitreten“ und den Link einfügen. Die Spotify-App übernimmt.
+- **Ohne Internet:** schon geöffnete Seiten bleiben da. Lässt Spotify den Start eines Songs von außen nicht zu, öffnet sich die Spotify-App an dieser Stelle.
+- **Etwas geht nicht:** Einstellungen → „Protokoll kopieren“. Darin stehen keine Zugangsdaten.
 
-Darunter läuft der offizielle Webplayer von Spotify. Darum gibt es keine Downloads für offline, und was Spotify ohne Premium im Browser einschränkt, ist auch hier eingeschränkt. Das Passwort geht nur an die Anmeldeseite von Spotify.
+Lyrisma ist kein Produkt von Spotify und nutzt deren Web-Schnittstellen, die sich jederzeit ändern können.
 
 ## Bedienen
 
@@ -50,7 +59,7 @@ Gesucht wird bei Spotify, [LRCLIB](https://lrclib.net), [lrc.red](https://lrc.re
 
 Genius braucht einen eigenen, kostenlosen Schlüssel: auf [genius.com/api-clients](https://genius.com/api-clients) anmelden, einen Client anlegen, „Generate Access Token“ klicken und das Ergebnis in den Einstellungen bei „Genius-Schlüssel“ einfügen.
 
-**Datenschutz:** Titel, Interpret, Album und Länge gehen an diese Dienste, aber nur solange die Anzeige offen ist. Jede Quelle lässt sich einzeln abschalten. Einstellungen und Schlüssel bleiben auf dem eigenen Gerät.
+**Datenschutz:** Titel, Interpret, Album und Länge gehen an diese Dienste, aber nur solange die Anzeige oder am Handy die große Wiedergabe offen ist. Jede Quelle lässt sich einzeln abschalten. Einstellungen und Schlüssel bleiben auf dem eigenen Gerät.
 
 ## Wenn etwas nicht passt
 
@@ -58,7 +67,7 @@ Genius braucht einen eigenen, kostenlosen Schlüssel: auf [genius.com/api-client
 - **Spotify zeigt beim Start „Something went wrong“:** Spotify einmal neu starten. Das passiert Spicetify bei sehr neuen Spotify-Versionen gelegentlich.
 - **Lyrics zu früh oder zu spät:** in den Einstellungen „Zeitversatz“ für diesen Song verschieben.
 
-Getestet mit Spicetify 2.46.7 und Spotify 1.3.12 (Linux). Der Windows-Installer und die Oberfläche von Spotify 1.3.14 für Windows wurden unter Linux geprüft, nicht auf einem echten Windows-PC. Die Android-App wurde in einem Emulator mit den Maßen des Galaxy S24 geprüft, ohne angemeldetes Konto.
+Getestet mit Spicetify 2.46.7 und Spotify 1.3.12 (Linux). Der Windows-Installer und die Oberfläche von Spotify 1.3.14 für Windows wurden unter Linux geprüft, nicht auf einem echten Windows-PC. Die Android-App wurde in einem Emulator mit den Maßen des Galaxy S24 geprüft, mit nachgestelltem Konto und nachgestellter Spotify-App.
 
 ## Selbst bauen
 

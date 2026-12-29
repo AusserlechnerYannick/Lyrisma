@@ -30,7 +30,7 @@ test('Cover erscheint nur in langen Pausen', () => {
   assert.equal(st.still(60000), true, 'Nachspiel');
 });
 test('Jeder Knopf hat sein Symbol, keines ist überflüssig', () => {
-  const code = ['buehne', 'einstellungen', 'start', 'medien', '../android/web/start', '../android/web/bibliothek'].map(lies).join('\n'), symbole = Object.keys(JSON.parse(readFileSync(new URL('../src/symbole.json', import.meta.url), 'utf8')));
+  const code = ['buehne', 'einstellungen', 'start', 'medien', ...['bauteile', 'seiten', 'gross', 'start'].map(n => `../android/web/${n}`)].map(lies).join('\n'), symbole = Object.keys(JSON.parse(readFileSync(new URL('../src/symbole.json', import.meta.url), 'utf8')));
   for (const [, name] of code.matchAll(/(?:knopf\('[^']+', |symbol\(|SYMBOLE\[)'([a-z-]+)'/g)) assert.ok(symbole.includes(name), name);
   for (const name of symbole) assert.ok(code.includes(`'${name}'`), `${name} wird nicht gebraucht`);
 });

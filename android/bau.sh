@@ -9,11 +9,11 @@ schluessel=${SCHLUESSEL:-$HOME/.config/lyrics-app/schluessel.jks}
 version=$(node -p 'require("../package.json").version'); IFS=. read -r a b c <<<"$version"
 node ../bau.mjs
 bau=$(mktemp -d); trap 'rm -rf "$bau"' EXIT
-mkdir -p "$bau/klassen" ../dist
+mkdir -p "$bau/klassen" "$bau/gen" ../dist
 "$w/aapt2" compile --dir res -o "$bau/res.zip"
-"$w/aapt2" link -o "$bau/roh.apk" -I "$rahmen" --manifest AndroidManifest.xml -A ../dist/android --min-sdk-version 29 --target-sdk-version 35 \
+"$w/aapt2" link -o "$bau/roh.apk" -I "$rahmen" --manifest AndroidManifest.xml --java "$bau/gen" -A ../dist/android --min-sdk-version 29 --target-sdk-version 35 \
   --version-code $((a * 10000 + b * 100 + c)) --version-name "$version" $([ "${1:-}" = --test ] && echo --debug-mode) "$bau/res.zip"
-find java -name '*.java' -print0 | xargs -0 javac -Xlint:-options -Xlint:deprecation -nowarn --release 11 -cp "$rahmen" -d "$bau/klassen"
+find java "$bau/gen" -name '*.java' -print0 | xargs -0 javac -Xlint:-options -Xlint:deprecation -nowarn --release 11 -cp "$rahmen" -d "$bau/klassen"
 find "$bau/klassen" -name '*.class' -print0 | xargs -0 "$w/d8" --release --min-api 29 --lib "$rahmen" --output "$bau"
 (cd "$bau" && zip -q roh.apk classes.dex)
 "$w/zipalign" -f 4 "$bau/roh.apk" "$bau/fertig.apk"
