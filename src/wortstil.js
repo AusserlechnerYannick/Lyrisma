@@ -23,10 +23,11 @@ function baueSeiten(zeilen) {
   seiten.forEach((s, i) => { s.ende = Math.min(s.t1 + 2200, seiten[i + 1]?.t0 ?? Infinity); });
   return seiten;
 }
+const DERB = /fuck|shit|bitch|nigg|puss(?:y|ies)|dick|cunt|slut|whore|^hoes?$|^ass(?:es)?$|fick|schei(?:ß|ss)|fotze|hure|nutte|schlampe|wichs|arsch/;
 // Je Seite höchstens ein Wort im Farbkasten: lang gesungen, kein Füllwort, nicht auf jeder Seite
 function betontesWort(seite, nr) {
   if (nr % 5 === 1 || nr % 5 === 4) return null;
-  const wahl = seite.reihen.flat().filter(w => { const r = w.text.toLowerCase().replace(/[^\p{L}]/gu, ''); return r.length > 3 && r.length < 13 && !FUELLWOERTER.has(r); });
+  const wahl = seite.reihen.flat().filter(w => { const r = w.text.toLowerCase().replace(/[^\p{L}]/gu, ''); return r.length > 3 && r.length < 13 && !FUELLWOERTER.has(r) && !DERB.test(r); });
   return wahl.sort((a, b) => (b.t1 - b.t0) - (a.t1 - a.t0))[0] || null;
 }
 

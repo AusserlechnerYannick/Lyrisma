@@ -5,7 +5,7 @@ let aktuell = null;
 const buehne = {
   offen: false, spielt: false, lyr: null, quelleText: '',
   baue() {
-    const w = this.w = el('div', 'gk'); w.hidden = true; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Glasklang');
+    const w = this.w = el('div', 'gk'); w.hidden = true; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Glasklang'); w.setAttribute('aria-modal', 'true'); w.tabIndex = -1;
     this.bild = el('canvas', 'gk-bild'); this.randFl = el('canvas', 'gk-rand');
     this.rahmen = el('div', 'gk-rahmen');
     this.uhr = el('div', 'gk-uhr'); this.uhr.append(this.datum = el('div', 'gk-datum'), this.stunde = el('div', 'gk-stunde'));
@@ -18,6 +18,8 @@ const buehne = {
     w.addEventListener('pointermove', e => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 1) this.wecke(); });
     w.addEventListener('pointerdown', () => this.wecke());
     w.addEventListener('focusin', () => this.wecke());
+    // Nach einem Mausklick soll die Leertaste pausieren und nicht den letzten Knopf wiederholen (detail = 0 bei Tastatur)
+    w.addEventListener('click', e => { if (e.detail && e.target.closest('button, input:not(.gk-text-feld, [type=color])')) w.focus(); });
     addEventListener('keydown', e => this.taste(e), true);
     document.addEventListener('fullscreenchange', () => { if (this.offen && this.voll && !document.fullscreenElement) this.schliesse(); this.voll = !!document.fullscreenElement; });
   },
@@ -28,7 +30,7 @@ const buehne = {
     return b;
   },
   baueFuss() {
-    const f = el('div', 'gk-fuss'), springe = s => () => S.Player.seek(klemme(S.Player.getProgress() + s, 0, aktuell?.dauer || 1e9));
+    const f = el('div', 'gk-fuss');
     this.titel = el('div', 'gk-titel'); this.wer = el('div', 'gk-wer');
     this.lauf = el('input', 'gk-lauf'); Object.assign(this.lauf, { type: 'range', min: 0, max: 1000, value: 0 }); this.lauf.setAttribute('aria-label', 'Stelle im Lied');
     this.lauf.addEventListener('input', () => { this.zieht = true; });
@@ -36,9 +38,9 @@ const buehne = {
     this.links = el('span', 'gk-zeit', '0:00'); this.rechts = el('span', 'gk-zeit', '0:00');
     const lauf = el('div', 'gk-laufzeile'); lauf.append(this.links, this.lauf, this.rechts);
     const eins = el('div', 'gk-knoepfe'), zwei = el('div', 'gk-knoepfe klein');
-    eins.append(this.knopf('10 Sekunden zurück', 'clock-counter-clockwise', springe(-10e3)), this.knopf('Voriges Lied', 'rewind', () => S.Player.back()),
+    eins.append(this.knopf('10 Sekunden zurück', 'clock-counter-clockwise', () => this.springe(-10e3)), this.knopf('Voriges Lied', 'rewind', () => S.Player.back()),
       this.play = this.knopf('Abspielen', 'play', () => S.Player.togglePlay(), 'gross'),
-      this.knopf('Nächstes Lied', 'fast-forward', () => S.Player.next()), this.knopf('10 Sekunden vor', 'clock-clockwise', springe(10e3)));
+      this.knopf('Nächstes Lied', 'fast-forward', () => S.Player.next()), this.knopf('10 Sekunden vor', 'clock-clockwise', () => this.springe(10e3)));
     zwei.append(this.lyKnopf = this.knopf('Lyrics ein/aus', 'microphone-stage', () => setze('lyricsAn', !E.lyricsAn)),
       this.knopf('Lyrics-Stil wechseln', 'text-aa', () => setze('stil', E.stil === 'wort' ? 'liste' : 'wort')),
       this.einKnopf = this.knopf('Einstellungen', null, () => einstellungen.schalte(), 'pille'),
@@ -47,14 +49,14 @@ const buehne = {
     f.querySelectorAll('.gk-k').forEach(b => glas(b, { saum: 12, staerke: 16, unschaerfe: 1.5 }));
     return f;
   },
+  springe(ms) { S.Player.seek(klemme(S.Player.getProgress() + ms, 0, (S.Player.getDuration() || 1e9) - 500)); },
   taste(e) {
     if (!this.offen) { if (e.altKey && e.code === 'KeyG') { e.preventDefault(); this.oeffne(); } return; }
     const feld = e.target.matches?.('input:not([type=range]):not([type=checkbox]), select, textarea');
     if (e.key === 'Escape') { if (einstellungen.offen) einstellungen.schalte(false); else this.schliesse(); }
     else if (feld) { e.stopPropagation(); return; }
     else if (e.key === ' ' && !e.target.matches?.('button, input')) S.Player.togglePlay();
-    else if (e.key === 'ArrowLeft' && !e.target.matches?.('input')) S.Player.seek(S.Player.getProgress() - 5000);
-    else if (e.key === 'ArrowRight' && !e.target.matches?.('input')) S.Player.seek(S.Player.getProgress() + 5000);
+    else if (/^Arrow(Left|Right)$/.test(e.key) && (e.target === this.lauf || !e.target.matches?.('input'))) this.springe(e.key === 'ArrowLeft' ? -5e3 : 5e3);
     else if (e.key === 'f') this.vollbild(!document.fullscreenElement);
     else if (e.altKey && e.code === 'KeyG') this.schliesse();
     else { e.stopPropagation(); return; } // Spotifys eigene Tasten sollen hinter der Anzeige nichts auslösen
@@ -72,6 +74,8 @@ const buehne = {
       this.gb ??= new Bildflaeche(this.bild); this.gr ??= new Gl(this.randFl, RAND, { alpha: true, premultipliedAlpha: true });
     } catch (e) { S.showNotification(`Glasklang: Grafik nicht verfügbar (${e.message})`, true); return; }
     this.offen = true; this.w.hidden = false; this.voll = false;
+    this.vorherFokus = document.activeElement; this.w.focus();
+    setTimeout(() => { document.querySelector('#main').inert = this.offen; }, 600); // erst nach dem Einblenden, kostet kurz Rechenzeit
     requestAnimationFrame(() => this.w.classList.add('offen'));
     this.gb.hell = 0; this.gb.karte = 1;
     if (E.vollbild) this.vollbild(true);
@@ -83,6 +87,7 @@ const buehne = {
   schliesse() {
     if (!this.offen) return;
     this.offen = false; einstellungen.schalte(false);
+    document.querySelector('#main').inert = false; this.vorherFokus?.focus?.({ preventScroll: true });
     this.w.classList.remove('offen', 'ruhe');
     if (document.fullscreenElement) this.vollbild(false);
     this.gb.video?.pause();
@@ -133,6 +138,7 @@ const buehne = {
     const mit = this.lyr && this.lyr.zeilen.length, liste = E.stil === 'liste' || this.lyr?.art === 'ohne';
     this.stil = liste ? (this.stile.liste ??= new ListenStil(this.text)) : this.stile.wort;
     this.stil.setze(mit ? this.lyr : null);
+    this.lyKnopf.classList.toggle('leer', !mit); this.lyKnopf.title = this.quelleText || 'Lyrics ein/aus';
     einstellungen.quelle?.();
   },
   zustand() { // spielt oder Pause

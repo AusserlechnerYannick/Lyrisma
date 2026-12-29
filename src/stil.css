@@ -1,5 +1,6 @@
 .gk { --e: min(1vh, .68vw); --weich: cubic-bezier(.2, .9, .25, 1); position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: #000; color: #fff; font-family: "Glasklang Inter", var(--font-family, sans-serif); font-weight: 600; user-select: none; -webkit-app-region: no-drag; opacity: 0; transition: opacity .4s; }
 .gk.offen { opacity: 1; }
+.gk:focus { outline: none; }
 .gk[hidden], .gk [hidden] { display: none !important; }
 .gk::before { content: ""; position: absolute; inset: 0 0 auto; height: 28px; -webkit-app-region: drag; }
 .gk.ruhe, .gk.ruhe * { cursor: none; }
@@ -26,7 +27,9 @@
 .gk.lyrics .gk-text { opacity: 1; pointer-events: auto; }
 .gk-wortstil { display: grid; place-items: center; text-shadow: 0 0 .5em color-mix(in srgb, var(--text) 32%, transparent); pointer-events: none !important; }
 .gk[data-position=oben] .gk-wortstil { align-items: start; padding-top: 27vh; }
-.gk[data-position=unten] .gk-wortstil { align-items: end; padding-bottom: 13vh; }
+.gk[data-position=unten] .gk-wortstil { align-items: end; padding-bottom: 13vh; transition: opacity .45s, padding .5s var(--weich); }
+.gk[data-position=unten]:not(.ruhe) .gk-wortstil { padding-bottom: 33vh; }
+.gk-k.leer { opacity: .5; }
 .gk-seite { grid-area: 1 / 1; transition: opacity .26s, transform .34s ease-in, filter .3s; }
 .gk-seite.aus { opacity: 0; transform: translateY(-.16em) scale(.985); filter: blur(.07em); }
 .gk-reihe { position: relative; width: max-content; margin: 0 auto; white-space: nowrap; transition: transform .6s var(--weich); }
@@ -41,7 +44,10 @@
 .gk-wort.kasten.an::before { transform: none; }
 .gk-wort.sofort *, .gk-wort.sofort::before { transition: none !important; }
 
-.gk-liste { font-size: calc(var(--e) * 5.9 * var(--gr)); line-height: 1.2; padding: 0 clamp(40px, 13vw, 300px); mask: linear-gradient(transparent 4%, #000 24%, #000 74%, transparent 96%); }
+.gk-liste { font-size: calc(var(--e) * 5.9 * var(--gr)); line-height: 1.2; padding: 0 clamp(40px, 13vw, 300px); mask: linear-gradient(transparent 4%, #000 24%, #000 calc(var(--gk-unten) - 22%), transparent var(--gk-unten)); transition: opacity .45s, --gk-unten .5s; }
+/* Solange die Knöpfe sichtbar sind, weicht der Text nach oben aus */
+@property --gk-unten { syntax: "<percentage>"; inherits: true; initial-value: 96%; }
+.gk:not(.ruhe) .gk-liste { --gk-unten: 70%; }
 .gk-zeile { --d: 5; padding: .3em 0; width: fit-content; max-width: 100%; text-wrap: balance; transform-origin: 0 50%; opacity: calc(.46 - var(--d) * .062); filter: blur(calc(var(--d) * .022em)); transition: transform .85s cubic-bezier(.22, 1, .3, 1), opacity .5s, filter .5s; cursor: pointer; }
 .gk-zeile:hover { opacity: .8; filter: none; }
 .gk-zeile.an { opacity: 1; filter: none; text-shadow: none; }
@@ -53,10 +59,10 @@
 .gk-fuss { position: absolute; inset: auto 0 0; padding: 9vh 0 3.4vh; display: flex; flex-direction: column; align-items: center; transition: opacity .45s, transform .6s var(--weich); }
 .gk-titel { max-width: 74vw; font-size: calc(var(--e) * 3.1); font-weight: 700; letter-spacing: -.018em; line-height: 1.2; text-align: center; text-wrap: balance; text-shadow: 0 .2vh 1.6vh rgb(0 0 0 / .6); transition: transform .7s var(--weich); }
 .gk-wer { max-width: 74vw; margin-top: .5vh; font-size: calc(var(--e) * 1.95); font-weight: 500; color: rgb(255 255 255 / .66); text-align: center; text-shadow: 0 .2vh 1.6vh rgb(0 0 0 / .6); transition: transform .7s var(--weich); }
-.gk-laufzeile { display: flex; align-items: center; gap: 1.4vh; width: min(66vh, 74vw); margin-top: 1.9vh; transition: opacity .4s; }
+.gk-laufzeile { display: flex; align-items: center; gap: 1.4vh; width: min(66vh, 74vw); margin-top: 1.9vh; transition: opacity .35s .18s; }
 .gk-zeit { width: 5.4vh; font-size: calc(var(--e) * 1.45); font-weight: 500; font-feature-settings: "tnum"; color: rgb(255 255 255 / .6); }
 .gk-zeit:first-child { text-align: right; }
-.gk-knoepfe { display: flex; align-items: center; gap: 1.7vh; margin-top: 1.7vh; transition: opacity .4s, transform .5s var(--weich); }
+.gk-knoepfe { display: flex; align-items: center; gap: 1.7vh; margin-top: 1.7vh; transition: opacity .35s .18s; }
 .gk button.gk-k { position: relative; display: grid; place-items: center; width: 6vh; height: 6vh; min-width: 34px; min-height: 34px; border-radius: 99px; background: rgb(255 255 255 / .1); transition: background .2s, scale .35s cubic-bezier(.3, 1.8, .5, 1); }
 .gk button.gk-k:hover { background: rgb(255 255 255 / .2); scale: 1.07; }
 .gk button.gk-k:active { scale: .93; }
@@ -66,8 +72,11 @@
 .gk button.gk-k.pille { width: auto; padding: 0 2.3vh; font-size: max(12px, 1.7vh); font-weight: 600; letter-spacing: -.01em; }
 .gk button.gk-k.mini { width: 34px; height: 34px; }
 .gk-sym { width: 46%; height: 46%; fill: currentColor; }
-.gk.ruhe .gk-knoepfe, .gk.ruhe .gk-laufzeile { opacity: 0; pointer-events: none; }
-.gk.ruhe .gk-titel, .gk.ruhe .gk-wer { transform: translateY(17vh); }
+/* Knöpfe blenden zuerst aus, dann sinkt der Titel. Im Lyrics-Modus wechselt er unsichtbar die Stelle. */
+.gk.ruhe .gk-knoepfe, .gk.ruhe .gk-laufzeile { opacity: 0; pointer-events: none; transition: opacity .22s; }
+.gk.ruhe .gk-titel, .gk.ruhe .gk-wer { transform: translateY(17vh); transition: transform .7s var(--weich) .16s; }
+.gk.lyrics .gk-titel, .gk.lyrics .gk-wer { transition: none; }
+.gk.lyrics.ruhe .gk-titel, .gk.lyrics.ruhe .gk-wer { transition: transform 0s .45s; }
 .gk.lyrics .gk-titel, .gk.lyrics .gk-wer { opacity: .9; }
 .gk.lyrics.ruhe .gk-fuss { opacity: 0; pointer-events: none; }
 .gk-zettel { position: absolute; inset: auto 12vw 3.4vh; text-align: center; font-size: calc(var(--e) * 1.55); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity .5s; pointer-events: none; }
