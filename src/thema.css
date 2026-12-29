@@ -83,6 +83,9 @@ html.gk-thema [data-tippy-root] [role="menu"], html.gk-thema .GenericModal > div
 html.gk-thema .GenericModal__overlay { background: rgb(6 6 10 / .5); }
 html.gk-thema [role="tooltip"] { border-radius: 10px; }
 
+/* Suchvorschläge liegen über der Seite und müssen lesbar bleiben, darum fast deckend */
+html.gk-thema #search-dropdown > * { background: linear-gradient(165deg, rgb(255 255 255 / .07), transparent 45%), rgb(22 22 30 / .95) !important; backdrop-filter: blur(30px) saturate(1.8); border-radius: 18px; box-shadow: var(--gk-kante), 0 18px 60px rgb(0 0 0 / .55); --background-elevated-highlight: rgb(255 255 255 / .12); }
+
 /* Fest eingebautes Spotify-Grün auf die Albumfarbe umstellen */
 html.gk-thema label > input[type="checkbox"]:checked ~ span { background-color: var(--gk-farbe1) !important; }
 html.gk-thema .Root__now-playing-bar * { --toggle-button-active-color: var(--gk-akzent) !important; --toggle-button-active-no-indicator-color: var(--gk-akzent) !important; --toggle-button-active-no-indicator-hover-color: var(--gk-akzent) !important; --toggle-button-active-no-indicator-pressed-color: var(--gk-akzent) !important; --toggle-button-active-no-indicator-pressed-hover-color: var(--gk-akzent) !important; }
