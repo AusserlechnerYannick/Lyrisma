@@ -22,7 +22,6 @@ const einstellungen = {
         this.wahl('Farbe', 'farbe', { album: 'Album', weiss: 'Weiß', eigene: 'Eigene' }),
         E.farbe === 'eigene' && this.farbe('Lyrics-Farbe', 'eigeneFarbe'),
         this.wahl('Position', 'position', { oben: 'Oben', mitte: 'Mitte', unten: 'Unten' }),
-        E.stil === 'wort' && this.schalter('Symbole neben Wörtern', 'symbole'),
         E.stil === 'wort' && this.schalter('Wörter hervorheben', 'hervorheben'),
         aktuell && this.versatz()),
       this.gruppe('Bild',

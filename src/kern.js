@@ -4,7 +4,7 @@ const VERSION = '__VERSION__';
 const SPEICHER = 'glasklang';
 const STANDARD = {
   stil: 'wort', groesse: 100, dicke: 700, schrift: 'inter', farbe: 'album', eigeneFarbe: '#ffb199', position: 'mitte',
-  symbole: true, hervorheben: true, canvas: true, bewegung: 'sanft', grund: 'schwarz', hinterLyrics: 30,
+  hervorheben: true, canvas: true, bewegung: 'sanft', grund: 'schwarz', hinterLyrics: 30,
   pausenCover: true, uhr: true, vollbild: true,
   rand: true, randArt: 'takt', randDicke: 40, randGlut: 40, randFarben: 'album', rand1: '#ff5a4a', rand2: '#ffc2a8',
   thema: true, unschaerfe: 28, deckkraft: 34,

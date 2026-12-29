@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const lies = n => readFileSync(new URL(`../src/${n}.js`, import.meta.url), 'utf8');
-const W = new Function('E', 'el', 'symbol', 'klemme', 'SYMBOLE', `const CJK = /[぀-ヿ㐀-鿿]/;
+const W = new Function('E', 'el', 'klemme', `const CJK = /[぀-ヿ㐀-鿿]/;
 ${lies('woerter')}\n${lies('wortstil')}
-return { teileAuf, baueSeiten, betontesWort, WortStil, wortsymbol };`)({}, null, null, null, JSON.parse(readFileSync(new URL('../src/symbole.json', import.meta.url), 'utf8')));
+return { teileAuf, baueSeiten, betontesWort, WortStil };`)({}, null, null);
 
 const zeile = (t0, text, je = 300) => { const worte = text.split(' ').map((t, i) => ({ text: t, t0: t0 + i * je, t1: t0 + (i + 1) * je })); return { t0, t1: worte.at(-1).t1, text, worte }; };
 const lang = 'Diese erfundene Zeile ist absichtlich sehr lang damit sie auf mehrere Seiten und Reihen verteilt werden muss ohne ein Wort zu verlieren';
@@ -29,7 +29,8 @@ test('Cover erscheint nur in langen Pausen', () => {
   assert.equal(st.still(25000), true, 'lange Pause');
   assert.equal(st.still(60000), true, 'Nachspiel');
 });
-test('Symbole zu allen Wörtern vorhanden', () => {
-  const symbole = JSON.parse(readFileSync(new URL('../src/symbole.json', import.meta.url), 'utf8'));
-  for (const w of ['money', 'Geld', 'night', 'Nacht', 'fire', 'always', 'city']) { const s = W.wortsymbol(w); assert.ok(!s || symbole[s], `${w} → ${s}`); }
+test('Jeder Knopf hat sein Symbol, keines ist überflüssig', () => {
+  const code = ['buehne', 'einstellungen', 'start', 'medien'].map(lies).join('\n'), symbole = Object.keys(JSON.parse(readFileSync(new URL('../src/symbole.json', import.meta.url), 'utf8')));
+  for (const [, name] of code.matchAll(/(?:knopf\('[^']+', |symbol\(|SYMBOLE\[)'([a-z-]+)'/g)) assert.ok(symbole.includes(name), name);
+  for (const name of symbole) assert.ok(code.includes(`'${name}'`), `${name} wird nicht gebraucht`);
 });

@@ -37,8 +37,6 @@
 .gk-wort:last-child, .gk-wort.eng { margin-right: 0; }
 .gk-wort .b { position: relative; display: inline-block; opacity: 0; transform: translate(.2em, .5em) rotate(17deg) scale(.82); filter: blur(.13em); transition: opacity .2s, transform .52s cubic-bezier(.18, 1.25, .35, 1), filter .34s; transition-delay: calc(var(--i) * var(--takt)); }
 .gk-wort.an .b { opacity: 1; transform: none; filter: none; }
-.gk-wsym { display: inline-block; width: .84em; height: .84em; margin-right: .17em; vertical-align: -.1em; fill: currentColor; opacity: 0; transform: scale(.3) rotate(-24deg); transition: opacity .25s, transform .55s cubic-bezier(.2, 1.7, .4, 1); }
-.gk-wort.an .gk-wsym { opacity: .52; transform: none; }
 .gk-wort.kasten { padding: 0 .13em; margin-left: -.02em; color: #0b0908; text-shadow: none; }
 .gk-wort.kasten::before { content: ""; position: absolute; inset: .02em 0 .01em; background: var(--text); box-shadow: 0 0 .55em color-mix(in srgb, var(--text) 34%, transparent); transform: scaleX(0); transform-origin: 0 50%; transition: transform .42s var(--weich); }
 .gk-wort.kasten.an::before { transform: none; }

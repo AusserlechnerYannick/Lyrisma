@@ -61,14 +61,11 @@ class WortStil {
   }
   rein(seite, nr) {
     const e = el('div', 'gk-seite'), worte = [], betont = E.hervorheben && betontesWort(seite, nr);
-    let symbole = 0;
     for (const reihe of seite.reihen) {
       const r = el('div', 'gk-reihe');
       for (const w of reihe) {
         const s = el('span', 'gk-wort' + (w === betont ? ' kasten' : '') + (CJK.test(w.text) ? ' eng' : '')), zeichen = zeichenVon(w.text);
         s.style.setProperty('--takt', `${klemme((w.t1 - w.t0) / zeichen.length * 0.55, 10, 42)}ms`);
-        const sym = E.symbole && w !== betont && symbole < 2 && wortsymbol(w.text);
-        if (sym) { s.append(symbol(sym, 'gk-wsym')); symbole++; }
         zeichen.forEach((z, i) => { const b = el('span', 'b', z); b.style.setProperty('--i', i); s.append(b); });
         r.append(s); worte.push({ w, s, r });
       }
