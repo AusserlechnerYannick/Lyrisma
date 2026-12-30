@@ -14,7 +14,7 @@ function baue({ hier = true, wirkt = true } = {}) {
   const el = () => ({ body: null }), DOMParser = class { parseFromString(t) { return { body: { textContent: t.replace(/<[^>]+>/g, '') } }; } };
   const kopf = lies('bauteile').split('\nfunction bildchen')[0].split('\n').filter(z => !/^const (taste|zeichen) /.test(z)).join('\n');
   const kern = readFileSync(new URL('../src/kern.js', import.meta.url), 'utf8').split('\n').find(z => z.startsWith('const bildUrl'));
-  const r = new Function('window', 'performance', 'klemme', 'warte', 'Handy', 'verbund', 'frage', 'oberflaeche', 'melde', 'notiere', 'zugang', 'navigator', 'DOMParser', 'el', `${kern}\n${kopf}\n${lies('spieler')}\nreturn { spieler, ding, infos, wischZiel };`)(w.fenster, { now: () => w.uhr }, (x, a, b) => Math.min(b, Math.max(a, x)), async ms => { w.uhr += ms; }, Handy, verbund, frage, { lied() { w.titel.push(w.spieler.item?.name); }, cover() {}, stand() {} }, t => w.hinweise.push(t), () => {}, { an: true }, { onLine: true }, DOMParser, el);
+  const r = new Function('window', 'performance', 'klemme', 'warte', 'Handy', 'verbund', 'frage', 'oberflaeche', 'melde', 'notiere', 'zugang', 'navigator', 'DOMParser', 'el', 'lager', `${kern}\n${kopf}\n${lies('spieler')}\nreturn { spieler, ding, infos, wischZiel, offline };`)(w.fenster, { now: () => w.uhr }, (x, a, b) => Math.min(b, Math.max(a, x)), async ms => { w.uhr += ms; }, Handy, verbund, frage, { lied() { w.titel.push(w.spieler.item?.name); }, cover() {}, stand() {} }, t => w.hinweise.push(t), () => {}, { an: true }, { onLine: true }, DOMParser, el, { lies: async k => w.lager?.[k] && { v: w.lager[k] }, schreib: async (k, v) => { w.lager = { ...w.lager, [k]: v }; } });
   return Object.assign(w, r, { verbund });
 }
 const ruhe = () => new Promise(r => setTimeout(r, 5));
@@ -76,4 +76,11 @@ test('Titel vom anderen Gerät kommt nach und bleibt nicht auf dem Platzhalter s
   try { Object.assign(k.verbund, fern(ZWEI)); k.spieler.mische(); await ruhe(); k.kaputt = false; assert.equal(spaeter.length, 1); spaeter[0](); await ruhe(); } finally { globalThis.setTimeout = uhr; }
   assert.equal(k.spieler.item.name, `Song ${ZWEI.slice(-4)}`);
   const e = baue(); Object.assign(e.verbund, fern('spotify:local:Wer:Album:Mein+Lied%21:200')); e.spieler.mische(); assert.equal(e.spieler.item.name, 'Mein Lied!');
+});
+test('Offline-Backup merkt sich seine Songs beim Abspielen, ohne Warteschlange und andere Listen', async () => {
+  const { offline } = baue(), s = (uri, provider = 'context') => ({ uri, provider }), DREI = 'spotify:track:1111111111111111111111', da = async () => (await offline.lies()).map(d => d.uri);
+  await offline.nimm({ context_uri: LISTE, track: s(ID) }); assert.deepEqual(await da(), []);
+  await offline.nimm({ context_uri: offline.d.uri, track: s(ID), next_tracks: [s(DREI, 'queue'), s('spotify:delimiter'), s(ZWEI)] }); assert.deepEqual(await da(), [ID, ZWEI]);
+  await offline.nimm({ context_uri: offline.d.uri, track: s(DREI), next_tracks: [s(ID)] }); assert.deepEqual(await da(), [DREI, ID, ZWEI]);
+  for (const t of ['offline', 'Offline Backup', 'heruntergeladen']) assert.ok(offline.gesucht(t)); for (const t of ['', 'off', 'back in black', 'Autofahrt']) assert.ok(!offline.gesucht(t));
 });

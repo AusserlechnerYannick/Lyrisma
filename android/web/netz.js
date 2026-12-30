@@ -102,7 +102,7 @@ const verbund = {
     this.geraete = c.devices || {}; this.aktiv = c.active_device_id || ''; this.stand = c.player_state || null;
     for (const [k, g] of Object.entries(this.geraete)) g.device_id ||= k;
     const h = this.hier(); if (h) localStorage.gkHier = h.device_id;
-    spieler.mische(); this.beiWechsel?.();
+    spieler.mische(); this.beiWechsel?.(); offline.nimm(this.stand);
   },
   sende(ziel, command) { return dienst(`connect-state/v1/player/command/from/${this.id}/to/${ziel}`, { method: 'POST', body: JSON.stringify({ command: { logging_params: { command_id: zufall(32) }, ...command } }) }); },
   uebergib(ziel) { return dienst(`connect-state/v1/connect/transfer/from/${this.id}/to/${ziel}`, { method: 'POST', body: JSON.stringify({ transfer_options: { restore_paused: 'restore' } }) }); },

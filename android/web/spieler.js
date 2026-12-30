@@ -104,6 +104,19 @@ const spieler = {
     Handy.spieleUri(soll);
   },
 };
+/** Das Offline-Backup baut die Spotify-App selbst am Handy. Der Server kennt es nicht und fremden Apps zeigt sie die Songs erst, wenn es läuft. */
+const offline = {
+  d: { uri: 'spotify:offline-backup', art: 'offline-backup', name: 'Offline-Backup', zusatz: 'Playlist · auf diesem Handy' },
+  gesucht: text => /^(offl|backup|download|herunterg)/i.test(text), zuletzt: '',
+  lies: async () => (await lager.lies('offline'))?.v || [],
+  /** Merkt sich die Songs, sobald das Backup läuft. shortcut: nur das Stück um den laufenden Song, denn mehr schickt Spotify nicht mit. */
+  async nimm(s) {
+    if (s?.context_uri !== this.d.uri) return;
+    const uris = [...(s.prev_tracks || []), s.track, ...(s.next_tracks || [])].filter(t => /^spotify:track:\w{22}$/.test(t?.uri) && !/queue|autoplay/.test(t.provider)).map(t => t.uri), stand = uris.join();
+    if (!uris.length || stand === this.zuletzt) return; this.zuletzt = stand;
+    try { const neu = (await holeInfos(uris)).filter(Boolean), alt = await this.lies(); await lager.schreib('offline', [...new Map([...neu, ...alt].map(d => [d.uri, d])).values()].slice(0, 200)); this.beiNeu?.(); } catch (e) { this.zuletzt = ''; notiere(`Offline-Backup: ${e.message}`); }
+  },
+};
 const einreihen = async uri => { const z = await spieler.ziel(); if (!z) throw new Error('Spotify ist nicht erreichbar'); await verbund.sende(z, { endpoint: 'add_to_queue', track: { uri, metadata: { is_queued: 'true' }, provider: 'queue' } }); };
 
 // Bibliothek und Playlists ändern

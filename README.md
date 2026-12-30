@@ -44,6 +44,7 @@ Eine eigene Oberfläche im Glas-Look, aufgebaut wie Spotify: Start, Suche, Bibli
 - **Widget:** lange auf den Startbildschirm drücken → Widgets → Lyrisma.
 - **Jam:** unten auf „Jam“ tippen. „Jam erstellen“ startet ihn in der Spotify-App, zum Beitreten den Einladungslink einfügen.
 - **Mit Freunden vergleichen:** in der Hörstatistik. Öffnet die Hörstatistik der Spotify-App, denn die Daten deiner Freunde gibt Spotify nur dort heraus.
+- **Offline-Backup:** steht oben in der Bibliothek und in der Suche. Die Songs darin zeigt Lyrisma erst, wenn die Liste einmal mit Internet lief, die ganze Liste öffnet „In Spotify öffnen“.
 - **Ohne Internet:** schon geöffnete Seiten bleiben da. Lässt Spotify den Start eines Songs von außen nicht zu, öffnet sich die Spotify-App an dieser Stelle.
 - **Etwas geht nicht:** Einstellungen → „Protokoll kopieren“. Darin stehen keine Zugangsdaten.
 

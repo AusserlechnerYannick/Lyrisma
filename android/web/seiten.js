@@ -24,7 +24,7 @@ function seite(klasse, titel) {
 function oeffne(d) { // passende Seite zu einem Eintrag
   gross.schliesse(); blatt.schliesse();
   const art = ding({ name: '-', ...d, uri: d.uri })?.art || d.uri.split(':')[1];
-  if (art === 'ordner') lege(ordnerSeite(d)); else if (art === 'mag' || art === 'playlist') lege(playlistSeite(d, art === 'mag')); else if (art === 'album') lege(albumSeite(d)); else if (art === 'artist') lege(kuenstlerSeite(d)); else if (art === 'show') lege(podcastSeite(d)); else if (art === 'page' || art === 'genre' || art === 'section') lege(genreSeite(d)); else Handy.inSpotify(d.uri);
+  if (art === 'ordner') lege(ordnerSeite(d)); else if (art === 'offline-backup') lege(offlineSeite()); else if (art === 'mag' || art === 'playlist') lege(playlistSeite(d, art === 'mag')); else if (art === 'album') lege(albumSeite(d)); else if (art === 'artist') lege(kuenstlerSeite(d)); else if (art === 'show') lege(podcastSeite(d)); else if (art === 'page' || art === 'genre' || art === 'section') lege(genreSeite(d)); else Handy.inSpotify(d.uri);
 }
 
 // ---- Start
@@ -60,8 +60,9 @@ function suchSeite() {
   const reihe = d => zeile(d, { zusatz: spielbar(d) ? `Song · ${d.zusatz}` : d.zusatz, tippe: () => { merkeTreffer(d); if (spielbar(d)) spieler.spiele(d.uri); else oeffne(d); } });
   const male = () => {
     const l = k => (daten[k]?.items || []).map(x => ding(x)).filter(Boolean), c = chips(ARTEN, wahl, k => { wahl = k; male(); }), oben = (daten.topResultsV2?.itemsV2 || []).map(x => ding(x)).filter(Boolean);
-    if (wahl !== 'alles') { const e = l(wahl); treffer.replaceChildren(c, ...(e.length ? e.map(reihe) : [leer('Nichts gefunden.')])); return; }
-    const songs = l('tracksV2').filter(d => !oben.some(o => o.uri === d.uri)).slice(0, 12), teile = [...oben.map(reihe), ...songs.map(reihe)];
+    const backup = offline.gesucht(feld.value.trim()) ? [offline.d] : [];
+    if (wahl !== 'alles') { const e = [...(wahl === 'playlists' ? backup : []), ...l(wahl)]; treffer.replaceChildren(c, ...(e.length ? e.map(reihe) : [leer('Nichts gefunden.')])); return; }
+    const songs = l('tracksV2').filter(d => !oben.some(o => o.uri === d.uri)).slice(0, 12), teile = [...backup, ...oben, ...songs].map(reihe);
     for (const [k, n] of ARTEN.slice(2)) { const e = l(k); if (e.length) teile.push(regal(n, e.slice(0, 10))); }
     treffer.replaceChildren(c, ...(teile.length ? teile : [leer('Nichts gefunden.')]));
   };
@@ -78,7 +79,7 @@ function suchSeite() {
   const suche = () => {
     const t = feld.value.trim(); if (!t) { daten = null; genres(); return; }
     treffer.replaceChildren();
-    fuelle(treffer, 'searchDesktop', { searchTerm: t, offset: 0, limit: 30, numberOfTopResults: 5, includeAudiobooks: false, includeArtistHasConcertsField: false, includePreReleases: false, includeLocalConcertsField: false, includeAuthors: false, includeEpisodeContentRatingsV2: false, includeAlbumPreReleases: false }, d => { if (feld.value.trim() === t) { daten = d.searchV2; male(); } });
+    fuelle(treffer, 'searchDesktop', { searchTerm: t, offset: 0, limit: 30, numberOfTopResults: 5, includeAudiobooks: false, includeArtistHasConcertsField: false, includePreReleases: false, includeLocalConcertsField: false, includeAuthors: false, includeEpisodeContentRatingsV2: false, includeAlbumPreReleases: false }, d => { if (feld.value.trim() === t) { daten = d.searchV2; male(); } }).then(() => { if (feld.value.trim() === t && offline.gesucht(t) && !treffer.querySelector(`[data-uri="${offline.d.uri}"]`)) treffer.prepend(reihe(offline.d)); }); // auch ohne Internet
   };
   feld.addEventListener('input', () => { clearTimeout(uhr); uhr = setTimeout(suche, 280); }); feld.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(uhr); suche(); feld.blur(); } });
   genres(); return s;
@@ -95,25 +96,27 @@ function genreSeite(d) {
 // ---- Bibliothek
 const FILTER = [['', 'Alles'], ['Playlists', 'Playlists'], ['Albums', 'Alben'], ['Artists', 'Künstler'], ['Podcasts & Shows', 'Podcasts']];
 function bibliothekListe(feld, ordner) {
+  const fest = zeile(offline.d, { rechts: el('span') }); // eigene Zeile über der Liste, weil Spotifys Server das Backup nicht mitschickt
   let art = '', text = '', mehr = 0, nr = 0;
   const lade = async ab => {
     const n = ++nr, v = { filters: art ? [art] : [], order: null, textFilter: text, features: ['LIKED_SONGS', 'YOUR_EPISODES_V2'], limit: 50, offset: ab, flatten: false, expandedFolders: [], folderUri: ordner, includeFoldersWhenFlattening: true };
+    fest.hidden = !!ordner || !['', 'Playlists'].includes(art) || !passtZu(offline.d, text);
     if (!zugang.an) return feld.replaceChildren(leer('Melde dich an, dann siehst du hier deine Playlists, Alben und Künstler.', taste('Bei Spotify anmelden', () => Handy.anmelden(), 'ly-haupt')));
     const male = a => {
       const b = a.me?.libraryV3; if (n !== nr || !b?.items) return;
       const l = b.items.map(x => ding(x)).filter(Boolean).map(d => zeile(d, { rechts: el('span') })); mehr = ab + b.items.length < b.totalCount && b.items.length ? ab + b.items.length : 0;
-      if (ab) { feld.querySelectorAll(`[data-ab="${ab}"]`).forEach(x => x.remove()); l.forEach(x => { x.dataset.ab = ab; }); feld.append(...l); } else feld.replaceChildren(...(l.length ? l : [leer(text ? 'Nichts gefunden.' : 'Hier ist noch nichts.')]));
+      if (ab) { feld.querySelectorAll(`[data-ab="${ab}"]`).forEach(x => x.remove()); l.forEach(x => { x.dataset.ab = ab; }); feld.append(...l); } else feld.replaceChildren(...(l.length ? l : text && !fest.hidden ? [] : [leer(text ? 'Nichts gefunden.' : 'Hier ist noch nichts.')]));
     };
     if (ab) mitLager('libraryV3', v, male).catch(e => notiere(e.message)); else { feld.replaceChildren(); fuelle(feld, 'libraryV3', v, male); }
   };
-  return { lade: () => lade(0), art: k => { art = k; lade(0); }, text: t => { text = t; lade(0); }, weiter: w => { if (mehr && w.scrollTop + w.clientHeight > w.scrollHeight - 900) { const m = mehr; mehr = 0; lade(m); } } };
+  return { fest, lade: () => lade(0), art: k => { art = k; lade(0); }, text: t => { text = t; lade(0); }, weiter: w => { if (mehr && w.scrollTop + w.clientHeight > w.scrollHeight - 900) { const m = mehr; mehr = 0; lade(m); } } };
 }
 function bibliothekSeite() {
   const s = seite('bibliothek'), kopf = el('div', 'ly-suchkopf'), oben = el('div', 'ly-startkopf'), feld = el('div'), suche = el('input', 'ly-feld'), l = bibliothekListe(feld, null); let uhr;
   Object.assign(suche, { type: 'search', placeholder: 'In Bibliothek suchen', hidden: true });
   oben.append(kontoKnopf(), el('h1', '', 'Bibliothek'), zeichen('In Bibliothek suchen', () => { suche.hidden = !suche.hidden; if (suche.hidden) { suche.value = ''; l.text(''); } else suche.focus(); }, 'magnifying-glass'));
   suche.addEventListener('input', () => { clearTimeout(uhr); uhr = setTimeout(() => l.text(suche.value.trim()), 250); });
-  kopf.append(oben, suche, chips(FILTER, '', k => l.art(k))); s.f.append(kopf, feld); s.w.addEventListener('scroll', () => l.weiter(s.w), { passive: true });
+  kopf.append(oben, suche, chips(FILTER, '', k => l.art(k))); s.f.append(kopf, l.fest, feld); s.w.addEventListener('scroll', () => l.weiter(s.w), { passive: true });
   l.lade(); s.neu = l.lade; return s;
 }
 function ordnerSeite(d) { const s = seite('ordner', d.name), feld = el('div'), l = bibliothekListe(feld, d.uri); s.f.append(el('h1', '', d.name), feld); s.w.addEventListener('scroll', () => l.weiter(s.w), { passive: true }); l.lade(); return s; }
@@ -125,12 +128,12 @@ function grosserKopf(d) {
   return { k, setze(n) { h.textContent = n.name; if (n.bild && b.dataset.b !== n.bild) { b.dataset.b = n.bild; b.replaceChildren(bildchen(n)); } p.textContent = n.text || ''; u.textContent = n.zeile || ''; } };
 }
 /** Knopfreihe: merken, mischen, abspielen. Der große Knopf zeigt Pause, wenn genau das hier läuft. */
-function knopfreihe(uri, { merkbar = true, mischbar = true } = {}) {
+function knopfreihe(uri, { merkbar = true, mischbar = true, teilbar = true } = {}) {
   const r = el('div', 'ly-knopfreihe'); let da = false;
   const m = zeichen('In Bibliothek', async () => { setzeDa(!da); try { await merke(uri, da); melde(da ? 'In deiner Bibliothek' : 'Aus deiner Bibliothek entfernt'); } catch (e) { setzeDa(!da); melde(`Ging nicht: ${e.message}`); } }, 'plus-circle');
   const setzeDa = v => { da = v; m.replaceChildren(symbol(v ? 'check-circle' : 'plus-circle')); m.classList.toggle('an', v); m.setAttribute('aria-pressed', v); };
   const x = zeichen('Zufallswiedergabe', () => spieler.tue('mischen', !spieler.mischen), 'shuffle', 'ly-misch'), p = taste(symbol('play'), () => { if (spieler.kontext === kontextVon(uri)) spieler.tue(spieler.spielt ? 'pause' : 'spiele'); else spieler.spiele(kontextVon(uri)); }, 'ly-start', 'Abspielen');
-  p.dataset.kontext = kontextVon(uri); if (merkbar) r.append(m); r.append(zeichen('Teilen', () => Handy.teile(linkVon(uri)), 'share-network'), el('span', 'ly-luft')); if (mischbar) r.append(x); r.append(p); oberflaeche.stand();
+  p.dataset.kontext = kontextVon(uri); if (merkbar) r.append(m); if (teilbar) r.append(zeichen('Teilen', () => Handy.teile(linkVon(uri)), 'share-network')); r.append(el('span', 'ly-luft')); if (mischbar) r.append(x); r.append(p); oberflaeche.stand();
   return { r, setzeDa };
 }
 const kontextVon = uri => (/:collection(:tracks)?$/.test(uri) ? `spotify:user:${konto.kennung}:collection` : uri);
@@ -168,6 +171,13 @@ function playlistSeite(d, mag) {
   let uhr; feld.addEventListener('input', () => { clearTimeout(uhr); uhr = setTimeout(neuZeichnen, 120); }); feld.addEventListener('focus', () => { s.w.scrollTo({ top: suche.offsetTop - 70 }); });
   if (mag && !zugang.an) liste.append(leer('Dafür musst du angemeldet sein.', taste('Bei Spotify anmelden', () => Handy.anmelden(), 'ly-haupt'))); else fuelle(liste, name, v(0), a => nimm(0, a));
   return s;
+}
+
+function offlineSeite() {
+  const d = offline.d, s = seite('playlist', d.name), kopf = grosserKopf(d), liste = el('div'); s.f.append(kopf.k, knopfreihe(d.uri, { merkbar: false, teilbar: false }).r,
+    punkt('arrow-square-out', 'In Spotify öffnen', () => Handy.inSpotify(d.uri), 'Dort steht immer die ganze Liste'), liste);
+  const male = offline.beiNeu = () => offline.lies().then(l => { kopf.setze({ ...d, zeile: l.length ? `${zahl(l.length)} Songs, die zuletzt darin waren` : d.zusatz }); liste.replaceChildren(...(l.length ? l.map(x => zeile(x, { kontext: d.uri })) : [leer('Spotify zeigt anderen Apps diese Songs erst, wenn die Liste läuft. Spiel sie einmal mit Internet ab, dann stehen sie hier.')])); });
+  male(); return s;
 }
 
 // ---- Album, Künstler, Podcast

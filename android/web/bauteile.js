@@ -33,7 +33,7 @@ const wischZiel = (dx, dy, ms) => { const x = Math.abs(dx); return x > Math.abs(
 
 function bildchen(d, klasse = '') {
   const h = el('span', `ly-bild ${klasse}${d.rund ? ' rund' : ''}${d.art === 'mag' ? ' mag' : ''}`);
-  const ersatz = () => h.replaceChildren(symbol({ mag: 'heart', ordner: 'ordner', artist: 'user', user: 'user' }[d.art] || 'music-notes'));
+  const ersatz = () => h.replaceChildren(symbol({ mag: 'heart', 'offline-backup': 'arrow-circle-down', ordner: 'ordner', artist: 'user', user: 'user' }[d.art] || 'music-notes'));
   if (!d.bild || d.art === 'mag') { ersatz(); return h; }
   const i = el('img'); i.loading = 'lazy'; i.decoding = 'async'; i.alt = ''; i.src = d.bild; i.addEventListener('error', ersatz); h.append(i);
   return h;
@@ -109,6 +109,16 @@ function ziehZu(e, zu, oben) {
   e.addEventListener('touchstart', t => { a = t.touches.length === 1 && oben() <= 0 && !t.target.closest('input') ? [t.touches[0].clientX, t.touches[0].clientY] : null; y = 0; }, { passive: true });
   e.addEventListener('touchmove', t => { if (!a) return; const dx = t.touches[0].clientX - a[0]; y = t.touches[0].clientY - a[1]; if (y < 0 || (Math.abs(dx) > y && y < 20)) { a = null; e.style.transform = e.style.transition = ''; return; } if (t.cancelable && y > 4) t.preventDefault(); e.style.transition = 'none'; e.style.transform = `translateY(${y}px)`; }, { passive: false });
   for (const n of ['touchend', 'touchcancel']) e.addEventListener(n, () => { if (!a) return; a = null; e.style.transition = ''; e.style.transform = ''; if (y > 110) zu(); }, { passive: true });
+}
+/** Zu lange Titel laufen durch wie in Spotify, kurze stehen still. Gemessen wird auch beim Einblenden und Drehen. */
+function messe(e) {
+  e.classList.remove('rollt'); if (e.scrollWidth <= e.clientWidth) return;
+  e.style.setProperty('--dauer', `${Math.round((e.scrollWidth + 48) / 28)}s`); e.classList.add('rollt');
+}
+const messer = new ResizeObserver(l => l.forEach(x => messe(x.target)));
+function laufschrift(e, text) {
+  if (e.firstChild?.dataset.text === text) return;
+  const s = el('span', '', text); s.dataset.text = text; e.replaceChildren(s); messe(e); messer.observe(e);
 }
 /** Waagrecht wischen wechselt den Song. Die Teile folgen dem Finger und kommen mit dem neuen Song von der anderen Seite herein. */
 function wische(flaeche, teile) {
