@@ -99,4 +99,8 @@ node --test test/    # Tests
 
 Die APK baut `android/bau.sh` nur mit den Android-Werkzeugen, ohne Gradle. Sie braucht einen eigenen Schlüssel zum Unterschreiben, siehe Kopf des Skripts.
 
+## Lizenz
+
+Jeder darf den Code nutzen, ändern und weitergeben. Dabei muss „AusserlechnerYannick“ als ursprünglicher Autor genannt werden, und alles, was daraus entsteht, muss kostenlos bleiben. Es gilt der Text in [LICENSE](LICENSE). Ohne Gewähr.
+
 Enthalten sind die Schrift [Inter](https://rsms.me/inter/) (SIL OFL 1.1) und Symbole von [Phosphor](https://phosphoricons.com) (MIT), Lizenztexte im Ordner `lizenzen`.

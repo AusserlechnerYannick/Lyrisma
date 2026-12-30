@@ -8,7 +8,7 @@ rm -rf dist/linux dist/windows dist/macos dist/*.tar.gz dist/*.zip dist/*.apk
 for system in linux windows macos; do
   ziel=dist/$system/Lyrisma
   mkdir -p "$ziel"
-  cp -r "installer/$system/." dist/lyrisma.js lizenzen "$ziel/"
+  cp -r "installer/$system/." dist/lyrisma.js lizenzen LICENSE "$ziel/"
 done
 tar -C dist/linux --owner=0 --group=0 -czf "dist/Lyrisma-$version-Linux.tar.gz" Lyrisma
 cp installer/linux/*.sh dist/macos/Lyrisma/ # dieselben Skripte laufen unter macOS
