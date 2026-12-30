@@ -40,7 +40,7 @@ Eine eigene Oberfläche im Glas-Look, aufgebaut wie Spotify: Start, Suche, Bibli
 - **Schalter ist grau:** Einstellungen → Apps → Lyrisma → oben rechts ⋮ → „Eingeschränkte Einstellungen zulassen“, dann Schritt 3 wiederholen.
 - **Installation blockiert (Samsung):** Einstellungen → Sicherheit und Datenschutz → Automatischer Blocker kurz ausschalten.
 - **Lyrics:** Mikrofon-Knopf in der großen Wiedergabe. Ihr Aussehen stellt man dort unter „Einstellungen“ ein.
-- **Zur Playlist hinzufügen:** Der Plus-Knopf öffnet die Auswahl der Playlists, ganz oben stehen die Lieblingssongs.
+- **Zur Playlist hinzufügen:** Der Plus-Knopf öffnet die Auswahl der Playlists, ganz oben stehen die Lieblingssongs. Ist der Song schon in einer davon, steht statt dem Plus ein Haken.
 - **Widget:** lange auf den Startbildschirm drücken → Widgets → Lyrisma.
 - **Jam:** unten auf „Jam“ tippen. „Jam erstellen“ startet ihn in der Spotify-App, zum Beitreten den Einladungslink einfügen.
 - **Mit Freunden vergleichen:** in der Hörstatistik. Öffnet die Hörstatistik der Spotify-App, denn die Daten deiner Freunde gibt Spotify nur dort heraus.

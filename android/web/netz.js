@@ -7,7 +7,7 @@ const HASH = {
   libraryV3: '83c39c86ce0bd2f045ba068154ef1bf7a75483951fa1c7f1bf28a77b9540f38c', fetchLibraryTracks: '087278b20b743578a6262c2b0b4bcd20d879c503cc359a2285baf083ef944240', lookup: 'cf5d2e94ffd82788470788ae1f6090cc3e9e774fb8fd383580634c6e6f50f7be',
   profileAttributes: '08ffb4730af3746e04a8301396f20875dbbce10c75243803091a9274eacc8ac0', accountAttributes: '01805c22bd969e0b50158df8de742772f9f6b8c8dc8fd3ba874431f153acec0c', userTopContent: '61b7353d3625780022dbc63d459eb64cd609e7e5e2a820f9160d65030efe2e15', recents: '94be830be40f0f3759ef83a4ea6e4dd1bef1f6108f7502c11ee1fa7fb1bb1658',
   areEntitiesInLibrary: '134337999233cc6fdd6b1e6dbf94841409f04a946c5c7b744b09ba0dfe5a85ed', addToLibrary: '896ebcb47815681340860d121cb5d494e157e2a78d3950385cd54e0393c67148', removeFromLibrary: '896ebcb47815681340860d121cb5d494e157e2a78d3950385cd54e0393c67148',
-  editablePlaylists: 'd5c4b8096437dcc2ac9528c91dfcd299e35b747cda2f8f75d28f41f49c5092ba', addToPlaylist: 'b907ad6b088d5bf7680fa81198996d58398c2d55dfcdf59fcc959e0be98a418a', removeFromPlaylist: 'b907ad6b088d5bf7680fa81198996d58398c2d55dfcdf59fcc959e0be98a418a', applyCurations: '05b739a3a73091c213385233b9d3ed8a857c2ca29d2eebadb3d04ed12e288697',
+  isCurated: 'e4ed1f91a2cc5415befedb85acf8671dc1a4bf3ca1a5b945a6386101a22e28a6', editablePlaylists: 'd5c4b8096437dcc2ac9528c91dfcd299e35b747cda2f8f75d28f41f49c5092ba', addToPlaylist: 'b907ad6b088d5bf7680fa81198996d58398c2d55dfcdf59fcc959e0be98a418a', removeFromPlaylist: 'b907ad6b088d5bf7680fa81198996d58398c2d55dfcdf59fcc959e0be98a418a', applyCurations: '05b739a3a73091c213385233b9d3ed8a857c2ca29d2eebadb3d04ed12e288697',
 };
 const NAME = { lookup: 'fetchEntitiesForRecentlyPlayed' };
 // Für Fehlerberichte, in den Einstellungen kopierbar. Hier landen nie Token.

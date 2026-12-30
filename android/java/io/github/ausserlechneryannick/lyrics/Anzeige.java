@@ -261,6 +261,7 @@ public class Anzeige extends Activity {
         @JavascriptInterface public void appInfo() { tu(() -> oeffne(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())))); }
         @JavascriptInterface public boolean spotifyDa() { return spotify().installiert(); }
         @JavascriptInterface public String geraet() { return Build.MODEL + "\n" + Settings.Global.getString(getContentResolver(), Settings.Global.DEVICE_NAME); }
+        @JavascriptInterface public void gemerkt(String titel, boolean an) { tu(() -> Widget.gemerkt(Anzeige.this, an ? titel : "")); }
         @JavascriptInterface public void wecke() { tu(() -> spotify().wecke()); }
         @JavascriptInterface public void befehl(String name, double ms) { tu(() -> { if (!spotify().befehl(name, (long) ms)) rufe("gkGingNicht('" + (name.matches("[a-z]+") ? name : "") + "')"); }); }
         @JavascriptInterface public void spieleUri(String uri) { tu(() -> { if (uri.startsWith("spotify:")) rufe("gkWeg('" + spotify().spieleUri(uri) + "')"); }); }

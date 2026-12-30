@@ -142,7 +142,7 @@ function menueFuer(d, { playlist, beimEntfernen } = {}) {
   const zu = f => () => { blatt.schliesse(); f(); };
   blatt.zeige(kopfVon(d),
     punkt('plus-circle', 'Zur Playlist hinzufügen', () => hinzufuegen(d)),
-    playlist && punkt('trash', 'Aus dieser Playlist entfernen', zu(async () => { try { await frage('removeFromPlaylist', { playlistUri: playlist, uids: [d.uid] }); beimEntfernen(); melde('Entfernt'); } catch (e) { melde(`Ging nicht: ${e.message}`); } })),
+    playlist && punkt('trash', 'Aus dieser Playlist entfernen', zu(async () => { try { await frage('removeFromPlaylist', { playlistUri: playlist, uids: [d.uid] }); spieler.geaendert(d.uri, false); beimEntfernen(); melde('Entfernt'); } catch (e) { melde(`Ging nicht: ${e.message}`); } })),
     punkt('queue', 'In die Warteschlange', zu(() => einreihen(d.uri).then(() => melde('In der Warteschlange'), e => melde(`Ging nicht: ${e.message}`)))),
     d.album?.uri && punkt('vinyl-record', 'Zum Album', zu(() => oeffne({ uri: d.album.uri, name: d.album.name, bild: d.bild }))),
     ...(d.kuenstler || []).filter(a => a.uri).slice(0, 4).map(a => punkt('user', d.kuenstler.length > 1 ? `Zu ${a.name}` : 'Zum Künstler', zu(() => oeffne({ uri: a.uri, name: a.name })))),
@@ -158,14 +158,14 @@ async function hinzufuegen(d) {
   const reihe = (x, an, stelle) => {
     const h = el('span', 'ly-haken'), z = zeile(x, { rechts: h, tippe: async () => {
       const neu = !haken.get(x.uri); setzeAn(neu);
-      try { await stelle(neu); melde(neu ? `Zu „${x.name}“ hinzugefügt` : `Aus „${x.name}“ entfernt`); } catch (e) { setzeAn(!neu); notiere(`Playlist: ${e.message}`); melde(navigator.onLine ? `Ging nicht: ${e.message}` : 'Dafür brauchst du Internet.'); }
+      try { await stelle(neu); spieler.geaendert(d.uri, neu); melde(neu ? `Zu „${x.name}“ hinzugefügt` : `Aus „${x.name}“ entfernt`); } catch (e) { setzeAn(!neu); notiere(`Playlist: ${e.message}`); melde(navigator.onLine ? `Ging nicht: ${e.message}` : 'Dafür brauchst du Internet.'); }
     } });
     const setzeAn = v => { haken.set(x.uri, v); h.replaceChildren(symbol(v ? 'check-circle' : 'plus-circle')); h.classList.toggle('an', v); z.setAttribute('aria-pressed', v); };
     setzeAn(an); return z;
   };
   const neu = punkt('plus', 'Neue Playlist', () => {
     const f = el('input', 'ly-feld'); Object.assign(f, { type: 'text', placeholder: 'Name der Playlist', maxLength: 100 });
-    const los = async () => { const name = f.value.trim(); if (!name) return; try { const p = await mitToken('https://api.spotify.com/v1/me/playlists', { method: 'POST', body: JSON.stringify({ name, public: false }) }).then(r => r.json()); await inPlaylist(p.uri, d.uri); blatt.schliesse(); melde(`Zu „${name}“ hinzugefügt`); } catch (e) { melde(`Ging nicht: ${e.message}`); } };
+    const los = async () => { const name = f.value.trim(); if (!name) return; try { const p = await mitToken('https://api.spotify.com/v1/me/playlists', { method: 'POST', body: JSON.stringify({ name, public: false }) }).then(r => r.json()); await inPlaylist(p.uri, d.uri); spieler.geaendert(d.uri, true); blatt.schliesse(); melde(`Zu „${name}“ hinzugefügt`); } catch (e) { melde(`Ging nicht: ${e.message}`); } };
     f.addEventListener('keydown', e => { if (e.key === 'Enter') los(); }); blatt.zeige('Neue Playlist', f, taste('Erstellen', los, 'ly-haupt')); f.focus();
   });
   blatt.zeige('Zur Playlist hinzufügen', kopfVon(d), feld, neu, liste);
@@ -175,7 +175,7 @@ async function hinzufuegen(d) {
       const [a, [mag]] = await Promise.all([frage('editablePlaylists', { offset: 0, limit: 100, textFilter: text, folderUri: ordner, uris: [d.uri] }), text || ordner ? [false] : inBibliothek([d.uri])]);
       if (feld.value.trim() !== text) return;
       const alle = (a.me?.editablePlaylists?.items || []).map(i => ({ d: ding(i.item), an: i.curates })).filter(x => ['playlist', 'ordner'].includes(x.d?.art));
-      liste.replaceChildren(...(text || ordner ? [] : [reihe({ uri: 'spotify:collection:tracks', art: 'mag', name: 'Lieblingssongs', zusatz: 'Playlist' }, mag, async v => { await merke(d.uri, v); if (spieler.item?.uri === d.uri) { spieler.gemerkt = v; oberflaeche.stand(); } })]),
+      liste.replaceChildren(...(text || ordner ? [] : [reihe({ uri: 'spotify:collection:tracks', art: 'mag', name: 'Lieblingssongs', zusatz: 'Playlist' }, mag, v => merke(d.uri, v))]),
         ...alle.map(x => x.d.art === 'ordner' ? zeile(x.d, { rechts: el('span'), tippe: () => { ordner = x.d.uri; feld.value = ''; liste.replaceChildren(lader()); lade(); } }) : reihe(x.d, !!x.an, v => (v ? inPlaylist : ausPlaylist)(x.d.uri, d.uri))));
       if (!liste.children.length) liste.append(leer('Keine Playlist gefunden.'));
     } catch (e) { notiere(`Playlists: ${e.message}`); liste.replaceChildren(fehler(e, lade)); }

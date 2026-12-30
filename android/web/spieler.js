@@ -40,7 +40,7 @@ const spieler = {
       const n = (s.next_tracks || []).find(x => /^spotify:(track|episode):/.test(x.uri)), nd = n && infos.get(n.uri);
       this.naechste = nd ? alsItem(nd) : null; if (n) this.schlageNach([n.uri]);
     }
-    if (this.item?.uri !== vorher) { this.gemerkt = false; oberflaeche.lied(); this.pruefeGemerkt(); } else if (this.item && this.item.images[0].url !== bildVorher) oberflaeche.cover();
+    if (this.item?.uri !== vorher) { this.gemerkt = false; Handy.gemerkt('', false); oberflaeche.lied(); this.pruefeGemerkt(); } else if (this.item && this.item.images[0].url !== bildVorher) oberflaeche.cover();
     if (this.spielt !== spielteVorher || this.item?.uri !== vorher) Handy.wach(this.spielt);
     oberflaeche.stand();
   },
@@ -51,9 +51,12 @@ const spieler = {
     neu.forEach(u => this.gefragt.add(u));
     try { if ((await holeInfos(neu)).some(Boolean)) this.mische(); } catch (e) { neu.forEach(u => this.gefragt.delete(u)); notiere(`Angaben: ${e.message}`); }
   },
+  /** Der Haken statt dem Plus: Song ist in den Lieblingssongs oder in einer eigenen Playlist. */
+  setzeGemerkt(an) { this.gemerkt = an; Handy.gemerkt(this.item.name, an); oberflaeche.stand(); },
+  geaendert(uri, dazu) { if (this.item?.uri !== uri) return; if (dazu) this.setzeGemerkt(true); else this.pruefeGemerkt(); }, // nach dem Entfernen kann er noch in einer anderen sein
   async pruefeGemerkt() {
     const u = this.item?.uri; if (!/^spotify:(track|episode):\w{22}$/.test(u || '') || !zugang.an) return;
-    try { const [da] = await inBibliothek([u]); if (this.item?.uri === u) { this.gemerkt = da; oberflaeche.stand(); } } catch (e) { notiere(`gemerkt: ${e.message}`); }
+    try { const da = !!(await frage('isCurated', { uris: [u] })).lookup[0]?.data?.isCurated; if (this.item?.uri === u) this.setzeGemerkt(da); } catch (e) { notiere(`gemerkt: ${e.message}`); }
   },
   tue(name, wert = 0) {
     if (name === 'spiele' || name === 'pause') { this.ms = this.stelle(); this.seit = performance.now(); this.spielt = name === 'spiele' && !!this.item; }

@@ -20,6 +20,8 @@ public class Widget extends AppWidgetProvider {
         String a = String.valueOf(i.getAction());
         if (a.startsWith("gk.")) Spotify.von(c).befehl(a.substring(3), 0); else super.onReceive(c, i);
     }
+    private static String gemerkt = ""; // Titel des Songs, der schon in einer Playlist ist. Das weiß nur die App, darum ohne sie das Plus
+    static void gemerkt(Context c, String titel) { if (!titel.equals(gemerkt)) { gemerkt = titel; male(c); } }
     static void male(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         ComponentName ich = new ComponentName(c, Widget.class);
@@ -34,6 +36,9 @@ public class Widget extends AppWidgetProvider {
         else { v.setImageViewBitmap(R.id.cover, Bitmap.createScaledBitmap(b, 160, 160, true)); v.setImageViewBitmap(R.id.grund, verschwommen(b)); }
         v.setImageViewResource(R.id.pause, s.spielt() ? R.drawable.pause : R.drawable.play);
         v.setContentDescription(R.id.pause, s.spielt() ? "Pause" : "Abspielen");
+        boolean da = !titel.isEmpty() && titel.equals(gemerkt);
+        v.setImageViewResource(R.id.dazu, da ? R.drawable.haken : R.drawable.dazu);
+        v.setContentDescription(R.id.dazu, da ? "In einer Playlist, Auswahl öffnen" : "Zur Playlist hinzufügen");
         v.setOnClickPendingIntent(R.id.zurueck, tue(c, "zurueck"));
         v.setOnClickPendingIntent(R.id.pause, tue(c, "wechsle"));
         v.setOnClickPendingIntent(R.id.weiter, tue(c, "weiter"));
