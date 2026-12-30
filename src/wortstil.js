@@ -37,6 +37,14 @@ function flugbahn(n, art, weite) {
   return { x: `${(x * d).toFixed(2)}em`, y: `${(y * d * 0.8).toFixed(2)}em`, z: raum ? `${n % 3 === 2 ? (-5 * weite).toFixed(2) : Math.min(5.2, 4.1 * weite).toFixed(2)}em` : '0em', rx: grad(-y * 38, 58), ry: grad(x * 44, 58), rz: grad((x < 0 ? -1 : 1) * (14 + n * 7 % 18), 70), dauer: `${(0.5 + 0.2 * weite).toFixed(2)}s` };
 }
 
+// Ein Wort aus einzelnen Buchstaben, die nacheinander kommen
+function baueWort(w) {
+  const s = el('span', 'gk-wort' + (CJK.test(w.text) ? ' eng' : '')), zeichen = zeichenVon(w.text);
+  s.style.setProperty('--takt', `${klemme((w.t1 - w.t0) / zeichen.length * 0.55, 10, 42)}ms`);
+  zeichen.forEach((z, i) => { const b = el('span', 'b', z); b.style.setProperty('--i', i); s.append(b); });
+  return s;
+}
+
 class WortStil {
   constructor(flaeche) { this.f = flaeche; this.setze(null); }
   setze(lyr) { this.f.replaceChildren(); this.f.className = 'gk-text gk-wortstil'; this.seiten = lyr ? baueSeiten(lyr.zeilen) : []; this.i = -1; this.s = null; this.letzte = -1e9; }
@@ -47,8 +55,9 @@ class WortStil {
     if (i < 0) return true;
     return this.seiten[i].t0 - t > 1000 && this.seiten[i].t0 - (this.seiten[i - 1]?.ende ?? -1e9) > 3500;
   }
+  get vorlauf() { return VORLAUF + (E.flug === 'gerade' ? 0 : 1.3 * E.flugWeite); } // ein weiter Flug startet früher
   takt(t) {
-    t += VORLAUF + (E.flug === 'gerade' ? 0 : 1.3 * E.flugWeite); // ein weiter Flug startet früher
+    t += this.vorlauf;
     const sprung = Math.abs(t - this.letzte) > 1200;
     this.letzte = t;
     let i = this.seiten.length - 1;
@@ -70,10 +79,9 @@ class WortStil {
     for (const reihe of seite.reihen) {
       const r = el('div', 'gk-reihe');
       for (const w of reihe) {
-        const s = el('span', 'gk-wort' + (w === betont ? ' kasten' : '') + (CJK.test(w.text) ? ' eng' : '')), zeichen = zeichenVon(w.text);
-        s.style.setProperty('--takt', `${klemme((w.t1 - w.t0) / zeichen.length * 0.55, 10, 42)}ms`);
+        const s = baueWort(w);
+        if (w === betont) s.classList.add('kasten');
         if (E.flug !== 'gerade') { s.classList.add('flug'); for (const [k, v] of Object.entries(flugbahn(nr * 7 + worte.length, E.flug, E.flugWeite / 100))) s.style.setProperty(`--f-${k}`, v); }
-        zeichen.forEach((z, i) => { const b = el('span', 'b', z); b.style.setProperty('--i', i); s.append(b); });
         r.append(s); worte.push({ w, s, r });
       }
       e.append(r);

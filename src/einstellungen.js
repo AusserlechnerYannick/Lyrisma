@@ -15,14 +15,14 @@ const einstellungen = {
     const oben = this.rolle.scrollTop;
     this.rolle.replaceChildren(...[
       this.gruppe('Lyrics',
-        this.wahl('Stil', 'stil', { wort: 'Wort für Wort', liste: 'Liste' }),
+        this.wahl('Stil', 'stil', { wort: 'Wort für Wort', ...(!ANDROID && { plakat: 'Plakat' }), liste: 'Liste' }),
         this.wahl('Ansicht', 'ansicht', { voll: 'Volles Bild', seite: 'Neben dem Cover' }),
         this.regler('Größe', 'groesse', 40, 220, 5, v => `${v} %`),
-        this.regler('Dicke', 'dicke', 400, 900, 50, v => v),
+        E.stil !== 'plakat' && this.regler('Dicke', 'dicke', 400, 900, 50, v => v),
         this.liste('Schrift', 'schrift', { inter: 'Inter (wie im Video)', spotify: 'Spotify', serife: 'Serifen', mono: 'Schreibmaschine' }),
         this.wahl('Farbe', 'farbe', { album: 'Album', weiss: 'Weiß', eigene: 'Eigene' }),
         E.farbe === 'eigene' && this.farbe('Lyrics-Farbe', 'eigeneFarbe'),
-        this.wahl('Position', 'position', { oben: 'Oben', mitte: 'Mitte', unten: 'Unten' }),
+        E.stil !== 'plakat' && this.wahl('Position', 'position', { oben: 'Oben', mitte: 'Mitte', unten: 'Unten' }),
         E.stil === 'wort' && this.wahl('Einflug', 'flug', { gerade: 'Gerade', bogen: 'Im Bogen', raum: 'Aus der Tiefe' }),
         E.stil === 'wort' && E.flug !== 'gerade' && this.regler('Flugweite', 'flugWeite', 25, 200, 5, v => `${v} %`),
         E.stil === 'wort' && this.schalter('Wörter hervorheben', 'hervorheben'),

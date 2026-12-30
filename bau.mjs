@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 const lies = (n, art = 'utf8') => fs.readFileSync(new URL(`src/${n}`, import.meta.url), art);
 const { version } = JSON.parse(fs.readFileSync(new URL('package.json', import.meta.url)));
-const module = ['kern', 'lyrics', 'farben', 'medien', 'grafik', 'woerter', 'wortstil', 'listenstil', 'glas', 'buehne', 'einstellungen'];
+const module = ['kern', 'lyrics', 'farben', 'medien', 'grafik', 'woerter', 'wortstil', 'listenstil', 'glas', 'plakatstil', 'buehne', 'einstellungen'];
 const teile = (...namen) => namen.map(n => `// ---- ${n}.js\n${lies(`${n}.js`)}`).join('\n');
 const werte = { VERSION: version, SYMBOLE: lies('symbole.json').trim(), SCHRIFT: lies('inter.woff2', 'base64'), STIL: JSON.stringify(lies('stil.css')), THEMA: JSON.stringify(lies('thema.css')), HANDY: JSON.stringify(lies('../android/web/app.css')) };
 const setzeEin = (code, android) => code.replace(/__(VERSION|SYMBOLE|SCHRIFT|STIL|THEMA|HANDY|ANDROID)__/g, (_, k) => (k === 'ANDROID' ? android : werte[k]));

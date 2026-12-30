@@ -1,6 +1,7 @@
 // Die Anzeige: Cover/Video, Lyrics, Uhr, Knöpfe
 const versatz = () => E.versatz[aktuell?.uri] || 0;
 let aktuell = null;
+const STILE = { wort: WortStil, ...(!ANDROID && { plakat: PlakatStil }), liste: ListenStil }; // Reihenfolge des Knopfs „Lyrics-Stil wechseln“
 
 const buehne = {
   offen: false, spielt: false, lyr: null, quelleText: '',
@@ -14,7 +15,7 @@ const buehne = {
     this.fuss = this.baueFuss();
     w.append(this.bild, this.rahmen, this.text, this.uhr, this.zettel, this.fuss, this.randFl);
     document.body.append(w);
-    this.stile = { wort: new WortStil(this.text), liste: null };
+    this.stile = {};
     w.addEventListener('pointermove', e => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 1) this.wecke(); });
     w.addEventListener('pointerdown', () => this.wecke());
     w.addEventListener('focusin', () => this.wecke());
@@ -44,7 +45,7 @@ const buehne = {
       this.play = this.knopf('Abspielen', 'play', () => S.Player.togglePlay(), 'gross'),
       this.knopf('Nächstes Lied', 'fast-forward', () => S.Player.next()), this.knopf('10 Sekunden vor', 'clock-clockwise', () => this.springe(10e3)));
     zwei.append(this.lyKnopf = this.knopf('Lyrics ein/aus', 'microphone-stage', () => setze('lyricsAn', !E.lyricsAn)),
-      this.knopf('Lyrics-Stil wechseln', 'text-aa', () => setze('stil', E.stil === 'wort' ? 'liste' : 'wort')),
+      this.knopf('Lyrics-Stil wechseln', 'text-aa', () => { const n = Object.keys(STILE); setze('stil', n[(n.indexOf(E.stil) + 1) % n.length]); }),
       this.knopf('Lyrics neben dem Cover', 'neben', () => setze('ansicht', E.ansicht === 'seite' ? 'voll' : 'seite')),
       this.einKnopf = this.knopf('Einstellungen', null, () => einstellungen.schalte(), 'pille'));
     if (!ANDROID) zwei.append(this.knopf('Vollbild', 'corners-out', () => this.vollbild(!document.fullscreenElement)));
@@ -157,8 +158,8 @@ const buehne = {
       .catch(e => { if (!signal.aborted) console.debug('[Lyrisma] Canvas', e.message); }).finally(() => { if (this.laedt === l.uri) this.laedt = null; });
   },
   setzeLyrics() {
-    const mit = this.lyr && this.lyr.zeilen.length, liste = E.stil === 'liste' || this.lyr?.art === 'ohne';
-    this.stil = liste ? (this.stile.liste ??= new ListenStil(this.text)) : this.stile.wort;
+    const mit = this.lyr && this.lyr.zeilen.length, art = this.lyr?.art === 'ohne' ? 'liste' : E.stil;
+    this.stil = this.stile[art] ??= new STILE[art](this.text);
     this.stil.setze(mit ? this.lyr : null);
     this.lyKnopf.classList.toggle('leer', !mit); this.lyKnopf.title = this.quelleText || 'Lyrics ein/aus';
     einstellungen.quelle?.();
@@ -177,7 +178,7 @@ const buehne = {
     const s = this.w.style;
     s.setProperty('--text', text); s.setProperty('--gr', E.groesse / 100); s.setProperty('--dicke', E.dicke);
     s.setProperty('--schrift', { inter: '"Lyrisma Inter"', spotify: 'var(--encore-title-font-stack, SpotifyMixUITitle)', serife: 'ui-serif, "Iowan Old Style", Georgia, "Noto Serif", serif', mono: 'ui-monospace, "JetBrains Mono", Consolas, monospace' }[E.schrift]);
-    this.w.dataset.position = E.position;
+    this.w.dataset.position = E.position; this.w.dataset.farbe = E.farbe;
     this.lyKnopf.classList.toggle('an', E.lyricsAn);
     this.uhr.hidden = !E.uhr;
     if (['stil', 'groesse', 'dicke', 'schrift', 'hervorheben', 'position', 'ansicht'].includes(name)) this.setzeLyrics();
@@ -216,9 +217,12 @@ const buehne = {
     }
     this.w.classList.toggle('karte', !this.spielt); this.w.classList.toggle('lyrics', lyrics);
     if (mitText) this.stil.takt(t, dauer);
+    // Das Plakat braucht ein farbiges Bild über die ganze Breite, helle Cover werden dafür abgedunkelt
+    const voll = lyrics && !seite, plakat = voll && this.stil instanceof PlakatStil;
+    const hell = !voll ? 1 : plakat ? Math.min(1, klemme(0.53 / (this.farben?.hell || 0.5), 0.4, 1) * E.hinterLyrics / 30) : E.hinterLyrics / 100;
     const dpr = Math.min(devicePixelRatio, 1.25);
     this.gb.gl.groesse(Math.round(br * dpr), Math.round(ho * dpr));
-    this.gb.male(Math.min(dt, 0.1), { ...platz, karte: seite || !this.spielt ? 1 : 0, hinter: seite ? E.hinterLyrics / 100 : 0, hell: lyrics && !seite ? E.hinterLyrics / 100 : 1, weich: lyrics && !seite ? 3.4 : 0, farbig: E.grund === 'farbig' ? (this.spielt ? 1 : 0.7) : 0 },
+    this.gb.male(Math.min(dt, 0.1), { ...platz, karte: seite || !this.spielt ? 1 : 0, hinter: seite ? E.hinterLyrics / 100 : 0, hell, weich: plakat ? 1.6 : voll ? 3.4 : 0, fuell: plakat ? 1 : 0, boden: plakat && this.w.classList.contains('ruhe') ? 0.35 : 0.93, farbig: E.grund === 'farbig' ? (this.spielt ? 1 : 0.7) : 0 },
       { zeit: jetzt / 1000 % 3600, puls: b.puls, energie: b.energie, beweg: ruhig ? 0 : { aus: 0, sanft: 1, lebendig: 2 }[E.bewegung], f1: this.rand1, f2: this.rand2 });
     this.randFl.hidden = !E.rand;
     if (E.rand) {

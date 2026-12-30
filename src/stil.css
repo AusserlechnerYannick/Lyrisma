@@ -25,7 +25,8 @@
 
 .gk-text { position: absolute; inset: 0; color: var(--text); font-family: var(--schrift); font-weight: var(--dicke); font-size: calc(var(--e) * 8.2 * var(--gr)); line-height: 1.16; letter-spacing: -.028em; opacity: 0; transition: opacity .45s; pointer-events: none; }
 .gk.lyrics .gk-text { opacity: 1; pointer-events: auto; }
-.gk-wortstil { display: grid; place-items: center; text-shadow: 0 0 .5em color-mix(in srgb, var(--text) 32%, transparent); pointer-events: none !important; }
+.gk-wortstil { display: grid; place-items: center; text-shadow: 0 0 .5em color-mix(in srgb, var(--text) 32%, transparent); }
+.gk-wortstil, .gk-plakat { pointer-events: none !important; }
 .gk[data-position=oben] .gk-wortstil { align-items: start; padding-top: 27vh; }
 .gk[data-position=unten] .gk-wortstil { align-items: end; padding-bottom: 13vh; transition: opacity .45s, padding .5s var(--weich); }
 .gk[data-position=unten]:not(.ruhe) .gk-wortstil { padding-bottom: 33vh; }
@@ -47,6 +48,28 @@
 .gk-wort.kasten.flug::before { transition-delay: calc(var(--f-dauer) * .38); }
 .gk-wort.sofort *, .gk-wort.sofort::before { transition: none !important; }
 
+/* Plakat: 1em der kleinen Wörter = 100px, die Größe macht die Kamera */
+.gk-blatt { position: absolute; inset: 7vh 4vw; }
+.gk:not(.ruhe, .seite) .gk-blatt { bottom: 38vh; }
+.gk.seite .gk-blatt { inset: 10vh 0; }
+.gk-kamera { position: absolute; left: 0; top: 0; font-size: 100px; font-weight: 900; line-height: .8; text-transform: uppercase; white-space: nowrap; transform-origin: 0 0; transition: transform .26s cubic-bezier(.45, 0, .1, 1); }
+.gk-band { position: absolute; left: 0; top: 0; display: flex; width: max-content; gap: .3em; }
+.gk-band.hoch { flex-direction: column; align-items: flex-start; }
+.gk-band.quer { align-items: center; }
+.gk-band.hoch .gross { margin-left: .55em; }
+.gk-band.hoch .gross + .klein { align-self: flex-end; }
+.gk[data-farbe=album] .gk-kamera { color: oklch(from var(--text) .79 calc(c * 1.6) h); } /* kräftiger als sonst, das Bild dahinter ist es auch */
+.gk-band.quer .klein { color: #fff; }
+.gk-teil.klein { max-width: 9em; white-space: normal; line-height: .95; word-spacing: .16em; }
+.gk-plakat .gk-wort { margin: 0; letter-spacing: .05em; -webkit-text-stroke: .055em; text-shadow: .055em .085em .07em rgb(0 0 0 / .5); white-space: nowrap; }
+.gk-plakat .gk-wort.eng { -webkit-text-stroke: 0; line-height: 1.1; }
+.gk-teil.punkte { padding-top: .17em; } /* Platz für Ä, Ö, Ü, É … */
+.gk-plakat .gk-wort .b { transition: opacity .1s, transform .28s cubic-bezier(.15, .85, .3, 1.1), filter .2s; transition-delay: calc(var(--i) * var(--takt) * 1.5); }
+.gk-plakat .gk-wort:not(.an) .b { transform: translate(.6em, -.3em) rotate(12deg) scale(.3); filter: blur(.05em); }
+.gk-blatt.aus { opacity: 0; transition: translate .2s cubic-bezier(.6, 0, .9, .6), opacity .1s .1s; }
+.gk-blatt.nachlinks { translate: -60vw 0; filter: url(#gk-wisch-x); }
+.gk-blatt.nachoben { translate: 0 -60vh; filter: url(#gk-wisch-y); }
+
 .gk-liste { font-size: calc(var(--e) * 5.9 * var(--gr)); line-height: 1.2; padding: 0 clamp(40px, 13vw, 300px); mask: linear-gradient(transparent 4%, #000 24%, #000 calc(var(--gk-unten) - 22%), transparent var(--gk-unten)); transition: opacity .45s, --gk-unten .5s; }
 /* Solange die Knöpfe sichtbar sind, weicht der Text nach oben aus */
 @property --gk-unten { syntax: "<percentage>"; inherits: true; initial-value: 96%; }
@@ -57,7 +80,7 @@
 .gk-zeile.an .w { background: linear-gradient(90deg, var(--text) calc(var(--p, 0) * 118% - 18%), color-mix(in srgb, var(--text) 36%, transparent) calc(var(--p, 0) * 118%)); background-clip: text; color: transparent; }
 .gk-liste.ohne .gk-zeile { opacity: .88; filter: none; cursor: default; transition: transform .3s linear, opacity .5s; }
 .gk-zeile.leer { height: .7em; }
-.gk.lyrics:has(.gk-liste) .gk-uhr { opacity: 0; }
+.gk.lyrics:has(.gk-liste, .gk-plakat) .gk-uhr { opacity: 0; }
 
 .gk-fuss { position: absolute; inset: auto 0 0; padding: 9vh 0 3.4vh; display: flex; flex-direction: column; align-items: center; transition: opacity .45s, transform .6s var(--weich); }
 .gk-titel { max-width: 74vw; font-size: calc(var(--e) * 3.1); font-weight: 700; letter-spacing: -.018em; line-height: 1.2; text-align: center; text-wrap: balance; text-shadow: 0 .2vh 1.6vh rgb(0 0 0 / .6); transition: transform .7s var(--weich); }

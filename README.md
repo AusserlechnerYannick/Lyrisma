@@ -59,6 +59,12 @@ Lyrisma ist kein Produkt von Spotify und nutzt deren Web-Schnittstellen, die sic
 | F | Vollbild ein und aus |
 | Esc | Einstellungen oder Anzeige schließen |
 
+Die Lyrics gibt es in drei Stilen, der Knopf „Aa“ wechselt durch:
+
+- **Wort für Wort:** Buchstaben fliegen ein, die Zeile bleibt in der Mitte.
+- **Plakat** (nur am PC): riesige, schräge Blockbuchstaben über dem Cover. Wichtige Wörter werden groß, die Ansicht fährt mit und am Ende wischt alles weg.
+- **Liste:** alle Zeilen untereinander, die aktuelle leuchtet.
+
 In der Listenansicht springt ein Klick auf eine Zeile dorthin. Die Knöpfe erscheinen, sobald sich die Maus bewegt.
 
 Mit **„Neben dem Cover“** stehen die Lyrics links und das Cover bleibt rechts scharf sichtbar, am Handy hochkant darüber. Umschalten: Knopf neben „Einstellungen“.
