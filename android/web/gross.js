@@ -63,12 +63,12 @@ const gross = {
 /** Trägt den Stand des Spielers in alle sichtbaren Teile. */
 const oberflaeche = {
   lied() { // neuer Song
-    const i = spieler.item, l = lied(); buehne.lied(l); document.documentElement.classList.toggle('ly-mitlied', !!i);
-    leiste.titel.textContent = gross.titel.textContent = i?.name || ''; leiste.wer.textContent = gross.wer.textContent = i?.artists.map(a => a.name).join(', ') || '';
+    const i = spieler.item, l = lied(); buehne.textUri = null; buehne.lied(l); document.documentElement.classList.toggle('ly-mitlied', !!i);
     document.querySelectorAll('[data-uri]').forEach(z => z.classList.toggle('laeuft', !!i && z.dataset.uri === i.uri)); this.cover(true); gross.vers = ''; if (gross.offen) { gross.fuelle(); buehne.ladeText(); if (!i) gross.schliesse(); }
   },
   cover(neu) { const l = lied(), b = l?.bild; if (l && !neu) { aktuell.bild = b; buehne.cover(aktuell, () => aktuell?.uri === l.uri); } for (const w of [leiste.bild, gross.bild]) { const leer = () => w.replaceChildren(symbol('music-notes')); if (!b) { leer(); continue; } const i = Object.assign(el('img'), { src: b, alt: '' }); i.addEventListener('error', leer); w.replaceChildren(i); } },
   stand() {
+    const i = spieler.item; leiste.titel.textContent = gross.titel.textContent = i?.name || ''; leiste.wer.textContent = gross.wer.textContent = i?.artists.map(a => a.name).join(', ') || '';
     const s = spieler, sym = s.laedt ? 'laedt' : s.spielt ? 'pause' : 'play', name = s.spielt ? 'Pause' : 'Abspielen';
     if (buehne.play && buehne.spielt !== laeuft()) buehne.zustand();
     for (const b of [leiste.play, gross.play]) this.knopf(b, sym, name);

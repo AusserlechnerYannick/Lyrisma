@@ -7,14 +7,14 @@ const lies = n => readFileSync(new URL(`../android/web/${n}.js`, import.meta.url
 const ID = 'spotify:track:4uLU6hMCjMI75M1A2tKUQC', ZWEI = 'spotify:track:0Fusk8kkbsfbjUmHIB4Yie', LISTE = 'spotify:playlist:37i9dQZF1DXcBWIGoYBM5M';
 /** Spieler mit nachgestelltem Handy, Connect und Uhr. */
 function baue({ hier = true, wirkt = true } = {}) {
-  const w = { uhr: 0, handy: [], fern: [], gesucht: [], hinweise: [], fenster: {}, listen: new Set() };
+  const w = { uhr: 0, handy: [], fern: [], gesucht: [], hinweise: [], fenster: {}, listen: new Set(), titel: [] };
   const Handy = { wach() {}, gemerkt: (titel, an) => { w.widget = an ? titel : ''; }, wecke: () => w.handy.push('wecke'), spotifyDa: () => true, befehl: (n, x) => w.handy.push([n, x]), spieleUri: u => { w.handy.push(['uri', u]); w.fenster.gkWeg('app'); }, inSpotify() {} };
   const verbund = { stand: null, aktiv: '', an: true, geraete: {}, hier: () => (hier ? { device_id: 'ich' } : null), verbinde() {}, async sende(ziel, b) { w.fern.push([ziel, b.endpoint, b.context?.uri, b.options?.skip_to?.track_uri, b.value]); if (b.endpoint === 'play' && wirkt) { this.aktiv = ziel; this.stand = { context_uri: b.context.uri, track: { uri: b.options.skip_to?.track_uri || ID }, is_playing: true, timestamp: Date.now(), position_as_of_timestamp: 0, duration: 1000 }; w.spieler.mische(); } } };
-  const frage = async (name, v) => { if (name === 'lookup') { w.gesucht.push(...v.uris); return { lookup: v.uris.map(u => ({ _uri: u, data: { name: `Song ${u.slice(-4)}`, artists: { items: [{ uri: 'spotify:artist:x', profile: { name: 'Wer' } }] }, albumOfTrack: { uri: 'spotify:album:x', name: 'Album', coverArt: { sources: [{ url: 'https://b', width: 640 }] } }, duration: { totalMilliseconds: 1000 } } })) }; } return { lookup: v.uris.map(u => ({ data: { isCurated: w.listen.has(u) } })) }; };
+  const frage = async (name, v) => { if (name === 'lookup') { if (w.kaputt) throw new Error('weg'); w.gesucht.push(...v.uris); return { lookup: v.uris.map(u => ({ _uri: u, data: { name: `Song ${u.slice(-4)}`, artists: { items: [{ uri: 'spotify:artist:x', profile: { name: 'Wer' } }] }, albumOfTrack: { uri: 'spotify:album:x', name: 'Album', coverArt: { sources: [{ url: 'https://b', width: 640 }] } }, duration: { totalMilliseconds: 1000 } } })) }; } return { lookup: v.uris.map(u => ({ data: { isCurated: w.listen.has(u) } })) }; };
   const el = () => ({ body: null }), DOMParser = class { parseFromString(t) { return { body: { textContent: t.replace(/<[^>]+>/g, '') } }; } };
   const kopf = lies('bauteile').split('\nfunction bildchen')[0].split('\n').filter(z => !/^const (taste|zeichen) /.test(z)).join('\n');
   const kern = readFileSync(new URL('../src/kern.js', import.meta.url), 'utf8').split('\n').find(z => z.startsWith('const bildUrl'));
-  const r = new Function('window', 'performance', 'klemme', 'warte', 'Handy', 'verbund', 'frage', 'oberflaeche', 'melde', 'notiere', 'zugang', 'navigator', 'DOMParser', 'el', `${kern}\n${kopf}\n${lies('spieler')}\nreturn { spieler, ding, infos, wischZiel };`)(w.fenster, { now: () => w.uhr }, (x, a, b) => Math.min(b, Math.max(a, x)), async ms => { w.uhr += ms; }, Handy, verbund, frage, { lied() {}, cover() {}, stand() {} }, t => w.hinweise.push(t), () => {}, { an: true }, { onLine: true }, DOMParser, el);
+  const r = new Function('window', 'performance', 'klemme', 'warte', 'Handy', 'verbund', 'frage', 'oberflaeche', 'melde', 'notiere', 'zugang', 'navigator', 'DOMParser', 'el', `${kern}\n${kopf}\n${lies('spieler')}\nreturn { spieler, ding, infos, wischZiel };`)(w.fenster, { now: () => w.uhr }, (x, a, b) => Math.min(b, Math.max(a, x)), async ms => { w.uhr += ms; }, Handy, verbund, frage, { lied() { w.titel.push(w.spieler.item?.name); }, cover() {}, stand() {} }, t => w.hinweise.push(t), () => {}, { an: true }, { onLine: true }, DOMParser, el);
   return Object.assign(w, r, { verbund });
 }
 const ruhe = () => new Promise(r => setTimeout(r, 5));
@@ -67,4 +67,13 @@ test('Haken statt Plus, solange der Song in irgendeiner Playlist ist, auch im Wi
   w.spieler.geaendert(ZWEI, true); assert.deepEqual(sieht(), [false, '']); // ein anderer als der laufende
   w.spieler.geaendert(ID, true); assert.deepEqual(sieht(), [true, titel]);
   w.spieler.vomHandy(lied({ id: ZWEI, titel: 'Zwei' })); await ruhe(); assert.deepEqual(sieht(), [false, '']);
+});
+test('Titel vom anderen Gerät kommt nach und bleibt nicht auf dem Platzhalter stehen', async () => {
+  const fern = uri => ({ aktiv: 'pc', stand: { track: { uri }, is_playing: true, timestamp: Date.now(), position_as_of_timestamp: 5, duration: 1000 } });
+  const w = baue(); Object.assign(w.verbund, fern(ZWEI)); w.spieler.mische(); await ruhe();
+  assert.deepEqual(w.titel, ['Titel wird geladen', `Song ${ZWEI.slice(-4)}`]);
+  const k = baue(); k.kaputt = true; const uhr = globalThis.setTimeout, spaeter = []; globalThis.setTimeout = (f, ms) => (ms >= 2000 ? spaeter.push(f) : uhr(f, ms));
+  try { Object.assign(k.verbund, fern(ZWEI)); k.spieler.mische(); await ruhe(); k.kaputt = false; assert.equal(spaeter.length, 1); spaeter[0](); await ruhe(); } finally { globalThis.setTimeout = uhr; }
+  assert.equal(k.spieler.item.name, `Song ${ZWEI.slice(-4)}`);
+  const e = baue(); Object.assign(e.verbund, fern('spotify:local:Wer:Album:Mein+Lied%21:200')); e.spieler.mische(); assert.equal(e.spieler.item.name, 'Mein Lied!');
 });

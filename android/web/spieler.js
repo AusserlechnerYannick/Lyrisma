@@ -2,10 +2,12 @@
 const infos = new Map(); // uri → Eintrag mit Bildern, Album und Interpreten
 async function holeInfos(uris) {
   const fehlt = [...new Set(uris)].filter(u => /^spotify:(track|episode|playlist|album|artist|show):\w{22}$/.test(u) && !infos.has(u));
-  for (let i = 0; i < fehlt.length; i += 50) for (const e of (await frage('lookup', { uris: fehlt.slice(i, i + 50) })).lookup || []) { const d = ding(e); if (d) infos.set(e._uri || d.uri, d); }
+  for (let i = 0; i < fehlt.length; i += 50) ((await frage('lookup', { uris: fehlt.slice(i, i + 50) })).lookup || []).forEach((e, k) => { const d = ding(e); infos.set(fehlt[i + k], d); if (d) infos.set(e._uri || d.uri, d); }); // Spotify antwortet der Reihe nach, manchmal mit der Kennung einer anderen Fassung
   return uris.map(u => infos.get(u) || null);
 }
 const alsItem = d => ({ uri: d.uri, name: d.name, artists: d.kuenstler?.length ? d.kuenstler : [{ name: d.zusatz || '' }], album: d.album || { name: '' }, duration: { milliseconds: d.dauer || 0 }, images: [{ url: d.bildGross || d.bild || '' }] });
+/** Titel, solange Spotify zu einer Kennung noch keine Angaben geliefert hat. Eigene Dateien tragen ihn in der Kennung. */
+const ersatzTitel = uri => { const t = uri.startsWith('spotify:local:') && uri.split(':')[4]; if (t) try { return decodeURIComponent(t.replace(/\+/g, ' ')); } catch { return t; } return infos.has(uri) ? 'Unbekannter Titel' : 'Titel wird geladen'; };
 const bis = async (ob, ms) => { for (const ende = performance.now() + ms; performance.now() < ende; await warte(120)) if (ob()) return true; return !!ob(); };
 
 const spieler = {
@@ -22,7 +24,7 @@ const spieler = {
   mische() { // beide Quellen zu einem Stand
     const s = verbund.stand, t = s?.track?.uri ? s.track : null, h = this.handy, hier = verbund.hier()?.device_id;
     this.fern = verbund.aktiv && verbund.aktiv !== hier ? verbund.aktiv : '';
-    const vorher = this.item?.uri, bildVorher = this.item?.images[0].url, spielteVorher = this.spielt, nurHandy = h.titel && !this.fern;
+    const vorher = this.item?.uri, nameVorher = this.item?.name, bildVorher = this.item?.images[0].url, spielteVorher = this.spielt, nurHandy = h.titel && !this.fern;
     const uri = nurHandy ? this.kennung(h, t) : t && (this.fern || h.da || verbund.an) ? t.uri : '', d = infos.get(uri);
     this.schlageNach([uri, t?.uri]);
     if (nurHandy) {
@@ -30,26 +32,26 @@ const spieler = {
       this.spielt = h.spielt; this.ms = h.ms; this.seit = h.seit; this.dauer = h.dauer;
     } else if (uri) {
       const m = t.metadata || {};
-      this.item = d ? alsItem(d) : alsItem({ uri, name: m.title || '…', zusatz: m.artist_name, album: { name: m.album_title || '' }, bild: bildUrl(m.image_xlarge_url || m.image_url) });
+      this.item = d ? alsItem(d) : alsItem({ uri, name: m.title || (h.titel && this.kennung(h) === uri ? h.titel : ersatzTitel(uri)), zusatz: m.artist_name || (h.titel && this.kennung(h) === uri ? h.wer : ''), album: { name: m.album_title || '' }, bild: bildUrl(m.image_xlarge_url || m.image_url) });
       this.spielt = !!s.is_playing && !s.is_paused; this.dauer = +s.duration || d?.dauer || 0; this.seit = performance.now();
       this.ms = +s.position_as_of_timestamp + (this.spielt ? Math.max(0, Date.now() - s.timestamp) : 0);
     } else { this.item = null; this.spielt = false; this.ms = this.dauer = 0; }
     if (s) {
       const o = s.options || {}; this.mischen = !!o.shuffling_context; this.wiederholen = o.repeating_track ? 2 : o.repeating_context ? 1 : 0;
       this.kontext = s.context_uri || ''; this.kontextName = s.context_metadata?.context_description || '';
-      const n = (s.next_tracks || []).find(x => /^spotify:(track|episode):/.test(x.uri)), nd = n && infos.get(n.uri);
-      this.naechste = nd ? alsItem(nd) : null; if (n) this.schlageNach([n.uri]);
+      const bald = (s.next_tracks || []).filter(x => /^spotify:(track|episode):/.test(x.uri)).slice(0, 5), n = bald[0], nd = n && infos.get(n.uri);
+      this.naechste = nd ? alsItem(nd) : null; this.schlageNach(bald.map(x => x.uri));
     }
-    if (this.item?.uri !== vorher) { this.gemerkt = false; Handy.gemerkt('', false); oberflaeche.lied(); this.pruefeGemerkt(); } else if (this.item && this.item.images[0].url !== bildVorher) oberflaeche.cover();
+    if (this.item?.uri !== vorher) { this.gemerkt = false; Handy.gemerkt('', false); oberflaeche.lied(); this.pruefeGemerkt(); } else if (this.item?.name !== nameVorher) oberflaeche.lied(); else if (this.item && this.item.images[0].url !== bildVorher) oberflaeche.cover();
     if (this.spielt !== spielteVorher || this.item?.uri !== vorher) Handy.wach(this.spielt);
     oberflaeche.stand();
   },
   /** Holt fehlende Angaben und mischt dann neu. Jede Kennung nur einmal, denn manche kennt Spotify nicht. */
-  gefragt: new Set(),
+  gefragt: new Set(), fehlversuche: 0,
   async schlageNach(uris) {
     const neu = uris.filter(u => u && !infos.has(u) && !this.gefragt.has(u)); if (!neu.length || !navigator.onLine) return;
     neu.forEach(u => this.gefragt.add(u));
-    try { if ((await holeInfos(neu)).some(Boolean)) this.mische(); } catch (e) { neu.forEach(u => this.gefragt.delete(u)); notiere(`Angaben: ${e.message}`); }
+    try { await holeInfos(neu); this.fehlversuche = 0; this.mische(); } catch (e) { neu.forEach(u => this.gefragt.delete(u)); notiere(`Angaben: ${e.message}`); setTimeout(() => this.mische(), Math.min(60e3, 2000 * 2 ** this.fehlversuche++)); }
   },
   /** Der Haken statt dem Plus: Song ist in den Lieblingssongs oder in einer eigenen Playlist. */
   setzeGemerkt(an) { this.gemerkt = an; Handy.gemerkt(this.item.name, an); oberflaeche.stand(); },
