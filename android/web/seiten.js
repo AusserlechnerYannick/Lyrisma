@@ -128,12 +128,12 @@ function grosserKopf(d) {
   return { k, setze(n) { h.textContent = n.name; if (n.bild && b.dataset.b !== n.bild) { b.dataset.b = n.bild; b.replaceChildren(bildchen(n)); } p.textContent = n.text || ''; u.textContent = n.zeile || ''; } };
 }
 /** Knopfreihe: merken, mischen, abspielen. Der große Knopf zeigt Pause, wenn genau das hier läuft. */
-function knopfreihe(uri, { merkbar = true, mischbar = true, teilbar = true } = {}) {
+function knopfreihe(uri, { merkbar = true, mischbar = true, teilbar = true, mehr } = {}) {
   const r = el('div', 'ly-knopfreihe'); let da = false;
   const m = zeichen('In Bibliothek', async () => { setzeDa(!da); try { await merke(uri, da); melde(da ? 'In deiner Bibliothek' : 'Aus deiner Bibliothek entfernt'); } catch (e) { setzeDa(!da); melde(`Ging nicht: ${e.message}`); } }, 'plus-circle');
   const setzeDa = v => { da = v; m.replaceChildren(symbol(v ? 'check-circle' : 'plus-circle')); m.classList.toggle('an', v); m.setAttribute('aria-pressed', v); };
   const x = zeichen('Zufallswiedergabe', () => spieler.tue('mischen', !spieler.mischen), 'shuffle', 'ly-misch'), p = taste(symbol('play'), () => { if (spieler.kontext === kontextVon(uri)) spieler.tue(spieler.spielt ? 'pause' : 'spiele'); else spieler.spiele(kontextVon(uri)); }, 'ly-start', 'Abspielen');
-  p.dataset.kontext = kontextVon(uri); if (merkbar) r.append(m); if (teilbar) r.append(zeichen('Teilen', () => Handy.teile(linkVon(uri)), 'share-network')); r.append(el('span', 'ly-luft')); if (mischbar) r.append(x); r.append(p); oberflaeche.stand();
+  p.dataset.kontext = kontextVon(uri); if (merkbar) r.append(m); if (teilbar) r.append(zeichen('Teilen', () => Handy.teile(linkVon(uri)), 'share-network')); if (mehr) r.append(zeichen('Mehr', mehr, 'dots-three-vertical')); r.append(el('span', 'ly-luft')); if (mischbar) r.append(x); r.append(p); oberflaeche.stand();
   return { r, setzeDa };
 }
 const kontextVon = uri => (/:collection(:tracks)?$/.test(uri) ? `spotify:user:${konto.kennung}:collection` : uri);
@@ -143,7 +143,7 @@ const ORDNUNG = { eigen: ['Eigene Reihenfolge'], titel: ['Titel', (a, b) => a.na
 const passtZu = (d, text) => { const heu = `${d.name} ${d.zusatz} ${d.album?.name || ''}`.toLocaleLowerCase('de'); return text.toLocaleLowerCase('de').split(/\s+/).every(w => heu.includes(w)); };
 function playlistSeite(d, mag) {
   if (mag) d = { ...d, art: 'mag', name: 'Lieblingssongs', bild: '' };
-  const s = seite('playlist', d.name), kopf = grosserKopf(d), reihe = knopfreihe(d.uri, { merkbar: !mag }), suche = el('div', 'ly-listensuche'), feld = el('input', 'ly-feld'), stand = el('p', 'ly-klein'), liste = el('div'), ende = el('div', 'ly-ende');
+  const s = seite('playlist', d.name), kopf = grosserKopf(d), reihe = knopfreihe(d.uri, { merkbar: !mag, mehr: () => menueFuer(d) }), suche = el('div', 'ly-listensuche'), feld = el('input', 'ly-feld'), stand = el('p', 'ly-klein'), liste = el('div'), ende = el('div', 'ly-ende');
   Object.assign(feld, { type: 'search', placeholder: mag ? 'In Lieblingssongs suchen' : 'In Playlist suchen', enterKeyHint: 'search' });
   suche.append(feld, zeichen('Sortieren', () => blatt.zeige('Sortieren nach', ...Object.entries(ORDNUNG).map(([k, [n]]) => { const p = punkt(k === ordnung ? 'check-circle' : 'sort-ascending', n, () => { blatt.schliesse(); ordnung = k; neuZeichnen(); }); p.classList.toggle('an', k === ordnung); return p; })), 'sort-ascending'));
   s.f.append(kopf.k, reihe.r, suche, stand, liste, ende);
@@ -182,9 +182,10 @@ function offlineSeite() {
 
 // ---- Album, Künstler, Podcast
 function albumSeite(d) {
-  const s = seite('album', d.name || ''), kopf = grosserKopf(d), reihe = knopfreihe(d.uri), liste = el('div'), unten = el('div'); s.f.append(kopf.k, reihe.r, liste, unten);
+  const s = seite('album', d.name || ''), kopf = grosserKopf(d), reihe = knopfreihe(d.uri, { mehr: () => menueFuer(d) }), liste = el('div'), unten = el('div'); s.f.append(kopf.k, reihe.r, liste, unten);
   fuelle(liste, 'getAlbum', { uri: d.uri, locale: '', offset: 0, limit: 300 }, a => {
     const u = a.albumUnion, n = ding(u); if (!n) throw new Error('Dieses Album gibt es nicht mehr.');
+    d = n;
     kopf.setze({ ...n, text: n.kuenstler.map(k => k.name).join(', '), zeile: [ARTNAMEN[u.type] || 'Album', u.date?.isoString?.slice(0, 4), `${u.tracksV2.totalCount} Songs`].join(' · ') }); s.kopf.titel(n.name); reihe.setzeDa(!!u.saved);
     const l = u.tracksV2.items.map(x => ding(x)).filter(Boolean).map(x => ({ ...x, bild: n.bild, bildGross: n.bildGross, album: { uri: n.uri, name: n.name } })); l.forEach(x => infos.set(x.uri, x));
     liste.replaceChildren(...l.map((x, i) => zeile(x, { kontext: d.uri, ohneBild: true, nummer: i + 1 })));

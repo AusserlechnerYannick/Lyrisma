@@ -50,18 +50,20 @@ function zeile(d, { kontext, tippe, nummer, ohneBild, menue = {}, rechts, zusatz
   const los = tippe || (() => (spielbar(d) ? spieler.spiele(kontext || d.uri, { uri: d.uri, uid: d.uid }) : oeffne(d)));
   if (rechts) z.append(rechts); else if (spielbar(d)) z.append(zeichen(`Mehr zu ${d.name}`, e => { e.stopPropagation(); menueFuer(d, menue); }, 'dots-three-vertical'));
   z.addEventListener('click', los); z.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === z) los(); });
-  if (spielbar(d)) langeDruecken(z, () => menueFuer(d, menue));
+  if (spielbar(d) || istListe(d.uri)) langeDruecken(z, () => menueFuer(d, menue));
   z.classList.toggle('laeuft', spieler.item?.uri === d.uri);
   return z;
 }
 function langeDruecken(e, tut) {
-  let uhr; const weg = () => clearTimeout(uhr);
-  e.addEventListener('touchstart', () => { weg(); uhr = setTimeout(tut, 480); }, { passive: true });
+  let uhr, lang = false; const weg = () => clearTimeout(uhr);
+  e.addEventListener('touchstart', () => { weg(); lang = false; uhr = setTimeout(() => { lang = true; tut(); }, 480); }, { passive: true });
+  e.addEventListener('touchend', x => { if (lang && x.cancelable) x.preventDefault(); }); // sonst trifft das Loslassen als Tippen das neue Menü
   for (const n of ['touchend', 'touchmove', 'touchcancel']) e.addEventListener(n, weg, { passive: true });
   e.addEventListener('contextmenu', x => x.preventDefault());
 }
 function karte(d) {
   const k = taste([bildchen(d), el('b', '', d.name), el('small', '', d.art === 'playlist' && d.text ? d.text : d.art === 'album' && d.kuenstler.length ? d.kuenstler.map(a => a.name).join(', ') : d.zusatz)], () => (spielbar(d) ? spieler.spiele(d.uri) : oeffne(d)), `ly-karte${d.rund ? ' rund' : ''}`);
+  if (spielbar(d) || istListe(d.uri)) langeDruecken(k, () => menueFuer(d));
   k.dataset.uri = d.uri; k.classList.toggle('laeuft', spieler.item?.uri === d.uri); return k;
 }
 function regal(titel, dinge, mehr) { // waagrechte Reihe
@@ -151,9 +153,9 @@ const linkVon = uri => `https://open.spotify.com/${uri.split(':').slice(1).join(
 function menueFuer(d, { playlist, beimEntfernen } = {}) {
   const zu = f => () => { blatt.schliesse(); f(); };
   blatt.zeige(kopfVon(d),
-    punkt('plus-circle', 'Zur Playlist hinzufügen', () => hinzufuegen(d)),
+    !istListe(d.uri) && punkt('plus-circle', 'Zur Playlist hinzufügen', () => hinzufuegen(d)),
     playlist && punkt('trash', 'Aus dieser Playlist entfernen', zu(async () => { try { await frage('removeFromPlaylist', { playlistUri: playlist, uids: [d.uid] }); spieler.geaendert(d.uri, false); beimEntfernen(); melde('Entfernt'); } catch (e) { melde(`Ging nicht: ${e.message}`); } })),
-    punkt('queue', 'In die Warteschlange', zu(() => einreihen(d.uri).then(() => melde('In der Warteschlange'), e => melde(`Ging nicht: ${e.message}`)))),
+    punkt('queue', 'In die Warteschlange', zu(() => einreihen(d.uri).then(t => melde(t), e => melde(`Ging nicht: ${e.message}`)))),
     d.album?.uri && punkt('vinyl-record', 'Zum Album', zu(() => oeffne({ uri: d.album.uri, name: d.album.name, bild: d.bild }))),
     ...(d.kuenstler || []).filter(a => a.uri).slice(0, 4).map(a => punkt('user', d.kuenstler.length > 1 ? `Zu ${a.name}` : 'Zum Künstler', zu(() => oeffne({ uri: a.uri, name: a.name })))),
     punkt('share-network', 'Teilen', zu(() => Handy.teile(linkVon(d.uri)))));

@@ -117,7 +117,37 @@ const offline = {
     try { const neu = (await holeInfos(uris)).filter(Boolean), alt = await this.lies(); await lager.schreib('offline', [...new Map([...neu, ...alt].map(d => [d.uri, d])).values()].slice(0, 200)); this.beiNeu?.(); } catch (e) { this.zuletzt = ''; notiere(`Offline-Backup: ${e.message}`); }
   },
 };
-const einreihen = async uri => { const z = await spieler.ziel(); if (!z) throw new Error('Spotify ist nicht erreichbar'); await verbund.sende(z, { endpoint: 'add_to_queue', track: { uri, metadata: { is_queued: 'true' }, provider: 'queue' } }); };
+/** Album oder Playlist, auch die Lieblingssongs */
+const istListe = uri => /:(album|playlist):|:collection(:tracks)?$/.test(uri);
+/** Songs einer Liste, höchstens die ersten 100 wie in Spotify. */
+async function songsVon(uri) {
+  const v = { uri, offset: 0, limit: 100 }, l = uri.includes(':album:') ? (await frage('getAlbum', { ...v, locale: '' })).albumUnion?.tracksV2
+    : uri.includes(':playlist:') ? (await frage('fetchPlaylist', { ...v, enableWatchFeedEntrypoint: false, includeEpisodeContentRatingsV2: false })).playlistV2?.content : (await frage('fetchLibraryTracks', { offset: 0, limit: 100 })).me?.library?.tracks;
+  return { uris: (l?.items || []).map(x => ding(x)).filter(d => d && spielbar(d)).map(d => d.uri), gesamt: l?.totalCount || 0 };
+}
+/** Reiht einen Song oder eine ganze Liste ein, hinter allem, was schon eingereiht ist. Antwortet mit dem Text für den Hinweis. */
+async function reiheEin(uri) {
+  const z = await spieler.ziel(); if (!z) throw new Error('Spotify ist nicht erreichbar');
+  const { uris, gesamt } = istListe(uri) ? await songsVon(uri) : { uris: [uri], gesamt: 1 }, neu = uris.map(u => ({ uri: u, metadata: { is_queued: 'true' }, provider: 'queue' }));
+  if (!neu.length) throw new Error('Hier sind keine Songs drin');
+  if (neu.length === 1) { await verbund.sende(z, { endpoint: 'add_to_queue', track: neu[0] }); return 'In der Warteschlange'; }
+  const passt = await schiebeEin(z, neu);
+  return passt < neu.length || gesamt > 100 ? `Die ersten ${passt} von ${zahl(gesamt)} Songs sind in der Warteschlange, mehr passen nicht hinein` : `${passt} Songs in der Warteschlange`;
+}
+let zuletztEingereiht = Promise.resolve(); // immer nacheinander, sonst überschreibt eine Liste die andere
+const einreihen = uri => (zuletztEingereiht = zuletztEingereiht.catch(() => {}).then(() => reiheEin(uri)));
+/** Mehrere Songs auf einmal kennt Connect nur als ganze neue Schlange. Spotify behält davon 100 und zeigt 80: Sind alle 80 eingereiht, kämen die unsichtbaren dahinter weg. */
+async function schiebeEin(z, neu, noch = true) {
+  const s = verbund.stand, da = s?.next_tracks || [], stelle = da.map(t => t.provider).lastIndexOf('queue') + 1, passt = neu.slice(0, 100 - stelle), anders = ms => bis(() => verbund.stand?.queue_revision !== s.queue_revision, ms);
+  if (!s?.queue_revision) throw new Error('Starte zuerst einen Song');
+  if (stelle >= 80) throw new Error('Die Warteschlange ist voll');
+  try { await verbund.sende(z, { endpoint: 'set_queue', next_tracks: [...da.slice(0, stelle), ...passt, ...da.slice(stelle)], prev_tracks: s.prev_tracks || [], queue_revision: s.queue_revision }); } catch (e) {
+    if (e.status === 403 && noch && await anders(4000)) return schiebeEin(z, neu, false); // Schlange hat sich gerade geändert, der neue Stand war noch unterwegs
+    throw e;
+  }
+  if (!await anders(5000)) { notiere(`Warteschlange: ${passt.length} Songs ohne Wirkung`); throw new Error('Spotify hat die Songs nicht übernommen'); }
+  return passt.length;
+}
 
 // Bibliothek und Playlists ändern
 const inBibliothek = async uris => (await frage('areEntitiesInLibrary', { uris })).lookup.map(e => !!e.data?.saved);
