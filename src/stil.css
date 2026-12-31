@@ -2,6 +2,8 @@
 .gk.offen { opacity: 1; }
 .gk:focus { outline: none; }
 .gk[hidden], .gk [hidden] { display: none !important; }
+/* Ganz offen verdeckt die Anzeige alles andere */
+html.gk-zu :is(#main, .gk-grund, .ly-gross) { visibility: hidden; }
 .gk::before { content: ""; position: absolute; inset: 0 0 auto; height: 28px; -webkit-app-region: drag; }
 .gk.ruhe, .gk.ruhe * { cursor: none; }
 .gk button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }

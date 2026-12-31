@@ -61,6 +61,7 @@ const gross = {
 };
 
 /** Trägt den Stand des Spielers in alle sichtbaren Teile. */
+const schreibe = (e, t) => { if (e.textContent !== t) e.textContent = t; }; // gleicher Text löst sonst trotzdem ein neues Layout aus
 const oberflaeche = {
   lied() { // neuer Song
     const i = spieler.item, l = lied(); buehne.textUri = null; buehne.lied(l); document.documentElement.classList.toggle('ly-mitlied', !!i);
@@ -82,6 +83,6 @@ const oberflaeche = {
   takt() { // läuft viermal pro Sekunde
     if (!document.hidden) leiste.randfrei();
     if (document.hidden || !spieler.item) return; const ms = spieler.stelle(), p = ms / (spieler.dauer || 1); leiste.strich.style.setProperty('--w', p);
-    if (gross.offen) { if (!gross.zieht) { gross.lauf.value = p * 1000; gross.lauf.style.setProperty('--w', p); gross.links.textContent = zeit(ms); } gross.rechts.textContent = zeit(spieler.dauer); gross.verse(ms + versatz()); }
+    if (gross.offen) { if (!gross.zieht) { gross.lauf.value = p * 1000; gross.lauf.style.setProperty('--w', p); schreibe(gross.links, zeit(ms)); } schreibe(gross.rechts, zeit(spieler.dauer)); gross.verse(ms + versatz()); }
   },
 };

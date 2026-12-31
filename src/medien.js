@@ -4,8 +4,8 @@ async function ladeCover(url) {
   if (!url.startsWith('https:')) throw new Error('nicht erreichbar'); // Bilder lokaler Dateien gibt Spotify nicht heraus
   const klein = await laden(url);
   // Spotify hält viele Cover auch in Originalgröße vor
-  const gross = (/ab67616d0000(?:b273|1e02)/.test(url) ? laden(url.replace(/^.*ab67616d0000(?:b273|1e02)/, 'https://i.scdn.co/image/ab67616d000082c1'), { resizeWidth: 1400, resizeHeight: 1400, resizeQuality: 'high' }) : Promise.resolve(null)).catch(() => null);
-  return { url, klein, gross, farben: farbenVon(klein) };
+  const gross = () => (/ab67616d0000(?:b273|1e02)/.test(url) ? laden(url.replace(/^.*ab67616d0000(?:b273|1e02)/, 'https://i.scdn.co/image/ab67616d000082c1'), { resizeWidth: 1400, resizeHeight: 1400, resizeQuality: 'high' }) : Promise.resolve(null)).catch(() => null);
+  return { klein, gross, farben: farbenVon(klein) };
 }
 function farbenVon(bild) {
   const x = new OffscreenCanvas(44, 44).getContext('2d', { willReadFrequently: true });
@@ -19,7 +19,7 @@ async function ohneCover(l) {
   v.addColorStop(0, `hsl(${h} 48% 40%)`); v.addColorStop(1, `hsl(${h + 50} 54% 12%)`);
   x.fillStyle = v; x.fillRect(0, 0, 640, 640);
   x.translate(96, 96); x.scale(1.75, 1.75); x.fillStyle = 'rgb(255 255 255 / .2)'; x.fill(new Path2D(SYMBOLE['vinyl-record']));
-  return { url: c.toDataURL('image/jpeg'), klein: await createImageBitmap(c), farben: farbenVon(c) };
+  return { klein: await createImageBitmap(c), farben: farbenVon(c) };
 }
 
 async function canvasInfo(l) {

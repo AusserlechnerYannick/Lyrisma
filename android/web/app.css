@@ -10,8 +10,8 @@ body { margin: 0; height: 100vh; overflow: hidden; background: transparent; colo
 h1 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; } #main h2, .ly-blatt h2, .ly-gross h2 { font-size: 18px; font-weight: 750; letter-spacing: -.015em; }
 
 .gk-grund { position: fixed; inset: 0; z-index: -1; overflow: hidden; contain: strict; background: radial-gradient(90% 55% at 12% 4%, #4b2f86, transparent 70%), radial-gradient(90% 60% at 100% 34%, #0f5a72, transparent 70%), radial-gradient(100% 50% at 20% 100%, #6b2459, transparent 70%), #07070b; }
-.gk-grund i { position: absolute; left: 50%; top: 50%; width: 26vmax; height: 26vmax; margin: -13vmax; background-size: cover; filter: blur(calc(var(--gk-unschaerfe) * .34)) saturate(1.8) brightness(var(--gk-hell, 1)); opacity: 0; transform: scale(5.4) rotate(8deg); transition: opacity 1.2s; }
-.gk-grund i.da { opacity: 1; }
+.gk-grund canvas { position: absolute; left: 50%; top: 50%; translate: -50% -50%; opacity: 0; transform: scale(5.4) rotate(8deg); transition: opacity 1.2s; }
+.gk-grund canvas.da { opacity: 1; }
 .gk-grund::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(7 7 11 / .34), rgb(7 7 11 / calc(.24 + var(--gk-deck) * .8)) 40%, rgb(7 7 11 / .7)); }
 
 /* Gerüst: Seiten scrollen für sich, Leisten und Hinweise stehen fest */

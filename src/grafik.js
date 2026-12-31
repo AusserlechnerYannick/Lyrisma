@@ -79,7 +79,7 @@ class Gl {
     g.linkProgram(prog); g.useProgram(prog); g.bindVertexArray(g.createVertexArray());
     this.ort = new Map();
   }
-  groesse(b, h) { if (this.c.width !== b || this.c.height !== h) { this.c.width = b; this.c.height = h; this.g.viewport(0, 0, b, h); } }
+  groesse(b, h) { if (this.c.width === b && this.c.height === h) return false; this.c.width = b; this.c.height = h; this.g.viewport(0, 0, b, h); return true; }
   setze(werte) {
     for (const [k, w] of Object.entries(werte)) {
       if (!this.ort.has(k)) this.ort.set(k, this.g.getUniformLocation(this.p, k));
@@ -112,16 +112,21 @@ class Bildflaeche {
   zeige(bild, tausche) {
     if (!tausche) { [this.a, this.b] = [this.b, this.a]; this.misch = 0; }
     this.video = bild instanceof HTMLVideoElement ? bild : null;
-    this.gl.fuelle(this.a.t, bild);
+    this.gl.fuelle(this.a.t, bild); this.frisch = true;
     this.a.v = (bild.videoWidth || bild.width) / (bild.videoHeight || bild.height); this.a.k = null;
     if (this.video) this.folge(this.video);
   }
   folge(v) { v.requestVideoFrameCallback(() => { if (this.video !== v) return; this.neu = true; this.folge(v); }); }
-  male(dt, ziel, werte) {
-    const zu = (k, z, tempo) => { this[k] += (z - this[k]) * (1 - Math.exp(-dt * tempo)); };
+  // Zeichnet nur, wenn man einen Unterschied sähe: takt = höchster Abstand in Sekunden, solange sonst alles steht
+  male(dt, ziel, werte, takt) {
+    let ruht = this.misch >= 1;
+    const zu = (k, z, tempo, o = this) => { const d = z - o[k]; if (Math.abs(d) < 1e-4) o[k] = z; else { o[k] += d * (1 - Math.exp(-dt * tempo)); ruht = false; } };
     this.misch = Math.min(1, this.misch + dt / 1.3);
     zu('karte', ziel.karte, 5.5); zu('hell', ziel.hell, 3.2); zu('weich', ziel.weich, 3.2); zu('farbig', ziel.farbig, 2); zu('hinter', ziel.hinter, 3.2); zu('fuell', ziel.fuell, 3.2); zu('boden', ziel.boden, 3.2); zu('ox', ziel.ort[0], 5.5); zu('oy', ziel.ort[1], 5.5);
-    for (const x of [this.a, this.b]) x.k = x.k ? x.k + (ziel.hoehe(x.v) - x.k) * (1 - Math.exp(-dt * 5.5)) : ziel.hoehe(x.v);
+    for (const x of [this.a, this.b]) { const h = ziel.hoehe(x.v); if (x.k) zu('k', h, 5.5, x); else x.k = h; }
+    this.ruht = ruht; this.seit = (this.seit || 0) + dt;
+    if (ruht && !this.frisch && this.seit < takt && !(this.neu && this.weich < 1)) return;
+    this.seit = 0; this.frisch = false;
     const g = this.gl.g;
     if (this.neu) { this.neu = false; this.gl.fuelle(this.a.t, this.video); }
     g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, this.b.t); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, this.a.t);

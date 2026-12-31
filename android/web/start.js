@@ -3,8 +3,8 @@ const stil = el('style'); stil.id = 'gk-stil';
 stil.textContent = `@font-face{font-family:"Lyrisma Inter";font-weight:400 900;src:url(data:font/woff2;base64,__SCHRIFT__) format("woff2")}\n` + __STIL__ + __HANDY__;
 document.head.append(stil);
 
-thema.start = () => { thema.grund.append(el('i')); document.body.prepend(thema.grund); thema.wende(); };
-thema.wende = () => { const w = document.documentElement.style; w.setProperty('--gk-unschaerfe', `${E.unschaerfe}px`); w.setProperty('--gk-deck', E.deckkraft / 100); };
+thema.start = () => { document.body.prepend(thema.grund); thema.wende(); };
+thema.wende = () => { document.documentElement.style.setProperty('--gk-deck', E.deckkraft / 100); thema.male(); };
 document.body.append(linsen);
 const wurzel = document.getElementById('main'), ohneNetz = el('div', 'ly-netz', 'Kein Internet. Heruntergeladenes spielt trotzdem.');
 leiste.baue(); wurzel.append(ohneNetz, seitenfeld, leiste.w); konto.baue(); gross.baue(); blatt.baue(); buehne.baue(); einstellungen.baue(); thema.start();
@@ -14,7 +14,7 @@ beobachter.add(name => buehne.wende(name)); buehne.wende(); buehne.lied(null);
 const { oeffne: buehneAuf, schliesse: buehneZu } = buehne;
 buehne.oeffne = function () { buehneAuf.call(this); if (this.offen) Handy.anzeige(true); };
 buehne.schliesse = function () { if (this.offen) Handy.anzeige(false); buehneZu.call(this); };
-buehne.dahinter = aus => { gross.w.inert = aus; wurzel.inert = aus || gross.offen; };
+buehne.dahinter = aus => { document.documentElement.classList.toggle('gk-zu', aus); gross.w.inert = aus; wurzel.inert = aus || gross.offen; };
 let zug = null; // nach unten wischen schließt, außer in der Liste und in den Einstellungen
 buehne.w.addEventListener('touchstart', e => { zug = e.touches.length === 1 && !e.target.closest('.gk-liste, .gk-ein, .gk-lauf') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
 buehne.w.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (zug && t.clientY - zug[1] > 110 && Math.abs(t.clientX - zug[0]) < 70) buehne.schliesse(); zug = null; }, { passive: true });

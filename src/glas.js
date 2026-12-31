@@ -48,22 +48,35 @@ function glas(e, { saum = 14, staerke = 26, unschaerfe = 2.5 } = {}) {
 const thema = {
   grund: el('div', 'gk-grund'), leiste: null,
   start() {
-    this.grund.append(el('i'), el('i')); document.body.prepend(this.grund); this.wende();
+    document.body.prepend(this.grund); this.wende();
     // Genug Platz: Leiste nur unter dem Inhalt, Seitenspalten bis ganz unten
     new ResizeObserver(([e]) => document.documentElement.classList.toggle('gk-breit', E.thema && e.contentRect.width >= 960)).observe(document.querySelector('.Root__main-view'));
   },
   wende() {
     const w = document.documentElement;
     w.classList.toggle('gk-thema', E.thema); w.classList.toggle('gk-breit', E.thema && document.querySelector('.Root__main-view').clientWidth >= 960);
-    w.style.setProperty('--gk-unschaerfe', `${E.unschaerfe}px`); w.style.setProperty('--gk-deck', E.deckkraft / 100);
+    w.style.setProperty('--gk-deck', E.deckkraft / 100);
     const bar = document.querySelector('.Root__now-playing-bar');
     if (E.thema && bar && !this.leiste) this.leiste = glas(bar, { saum: 24, staerke: 34, unschaerfe: 9 });
     if (!E.thema && this.leiste) { this.leiste(); this.leiste = null; }
+    this.male();
   },
-  cover(url, hell) { // helle Cover stärker abdunkeln, sonst wird weiße Schrift unlesbar
-    const neu = el('i'); neu.style.backgroundImage = `url("${url}")`; neu.style.setProperty('--gk-hell', klemme(0.4 / hell, 0.4, 1).toFixed(2));
-    this.grund.append(neu);
+  // Der Weichzeichner läuft einmal je Lied. Als CSS-Filter müsste ihn die Grafik bei jedem Schritt neu rechnen
+  male() {
+    if (!this.bild) return;
+    const [mass, weich, satt] = ANDROID ? [26, 0.34, 1.8] : [24, 0.32, 1.7], dpr = Math.min(devicePixelRatio, 2);
+    const c = this.grund.lastChild, x = c.getContext('2d'), { width, height } = this.bild, q = Math.min(width, height);
+    const b = Math.round(mass / 100 * Math.max(innerWidth, innerHeight) * dpr), r = E.unschaerfe * weich * dpr, saum = Math.ceil(r * 3);
+    c.width = c.height = b + 2 * saum; c.style.width = `${mass * c.width / b}vmax`;
+    x.filter = `blur(${r}px) saturate(${satt}) brightness(${this.hell})`;
+    x.drawImage(this.bild, (width - q) / 2, (height - q) / 2, q, q, saum, saum, b, b);
+  },
+  cover(bild, hell) { // helle Cover stärker abdunkeln, sonst wird weiße Schrift unlesbar
+    const neu = el('canvas'); this.bild = bild; this.hell = klemme(0.4 / hell, 0.4, 1).toFixed(2);
+    this.grund.append(neu); this.male();
     requestAnimationFrame(() => requestAnimationFrame(() => neu.classList.add('da')));
     setTimeout(() => { while (this.grund.children.length > 1) this.grund.firstChild.remove(); }, 1800);
   },
 };
+let grundUhr;
+addEventListener('resize', () => { clearTimeout(grundUhr); grundUhr = setTimeout(() => thema.male(), 300); });

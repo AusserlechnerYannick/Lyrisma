@@ -28,7 +28,9 @@ class ListenStil {
     if (!this.z.length) return;
     if (this.hand && performance.now() > this.handBis) { this.hand = 0; this.i = -2; }
     const mitte = this.f.clientHeight * (E.position === 'oben' ? 0.3 : E.position === 'unten' ? 0.62 : 0.44);
-    if (this.lyr.art === 'ohne') { // ohne Zeitstempel: gleichmäßig mitlaufen
+    if (this.lyr.art === 'ohne') { // ohne Zeitstempel: gleichmäßig mitlaufen. Fünf Schritte pro Sekunde, dazwischen gleitet der Übergang aus stil.css
+      if (this.i !== -2 && Math.abs(t - this.zuletzt) < 200) return;
+      this.i = 0; this.zuletzt = t;
       const letzte = this.z.at(-1).e, ganz = letzte.offsetTop + letzte.offsetHeight;
       const y = mitte * 0.8 - klemme((t - 6000) / (dauer - 16000), 0, 1) * Math.max(0, ganz - this.f.clientHeight * 0.45) + this.hand;
       for (const { e } of this.z) e.style.transform = `translateY(${y}px)`;
@@ -48,6 +50,6 @@ class ListenStil {
       this.i = i;
     }
     const akt = this.z[i];
-    if (akt) akt.z.worte.forEach((w, k) => akt.e.children[k].style.setProperty('--p', klemme((t - w.t0) / Math.max(60, w.t1 - w.t0), 0, 1).toFixed(3)));
+    if (akt) akt.z.worte.forEach((w, k) => { const p = klemme((t - w.t0) / Math.max(60, w.t1 - w.t0), 0, 1).toFixed(3), s = akt.e.children[k].style; if (s.getPropertyValue('--p') !== p) s.setProperty('--p', p); });
   }
 }

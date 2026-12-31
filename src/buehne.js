@@ -1,5 +1,5 @@
 // Die Anzeige: Cover/Video, Lyrics, Uhr, Knöpfe
-const versatz = () => E.versatz[aktuell?.uri] || 0;
+const versatz = () => E.versatz[aktuell?.uri] || 0, wenigBewegung = matchMedia('(prefers-reduced-motion: reduce)');
 let aktuell = null;
 const STILE = { wort: WortStil, ...(!ANDROID && { plakat: PlakatStil }), liste: ListenStil }; // Reihenfolge des Knopfs „Lyrics-Stil wechseln“
 
@@ -24,6 +24,7 @@ const buehne = {
     // Nach einem Mausklick soll die Leertaste pausieren und nicht den letzten Knopf wiederholen (detail = 0 bei Tastatur)
     w.addEventListener('click', e => { if (e.detail && e.target.closest('button, input:not(.gk-text-feld, [type=color])')) w.focus(); });
     addEventListener('keydown', e => this.taste(e), true);
+    document.addEventListener('visibilitychange', () => { if (this.gb) this.gb.frisch = true; });
     document.addEventListener('fullscreenchange', () => { if (this.offen && this.voll && !document.fullscreenElement) this.schliesse(); this.voll = !!document.fullscreenElement; });
   },
   knopf(name, sym, tun, klasse = '') {
@@ -74,13 +75,14 @@ const buehne = {
     clearTimeout(this.ruheUhr);
     this.ruheUhr = setTimeout(() => { if (!einstellungen.offen && this.spielt && !this.fuss.matches(':has(:focus-visible)')) this.w.classList.add('ruhe'); }, 2800);
   },
-  dahinter(aus) { const m = document.querySelector('#main'); if (m) m.inert = aus; },
+  // Verdecktes ganz ausblenden (stil.css), sonst rechnet der Browser es bei jedem Bild mit
+  dahinter(aus) { document.documentElement.classList.toggle('gk-zu', aus); const m = document.querySelector('#main'); if (m) m.inert = aus; },
   verloren() { return this.gb.gl.g.isContextLost() || this.gr.g.isContextLost(); },
   // Zeichenflächen anlegen. Nach einem Grafik-Neustart (Ruhezustand, Treiber-Update) neue nehmen, die alten bleiben schwarz
   grafik() {
     if (this.gr && !this.verloren()) return;
     if (this.gr) for (const n of ['bild', 'randFl']) { const neu = this[n].cloneNode(); this[n].replaceWith(neu); this[n] = neu; }
-    this.gb = new Bildflaeche(this.bild); this.gr = new Gl(this.randFl, RAND, { alpha: true, premultipliedAlpha: true });
+    this.gb = new Bildflaeche(this.bild); this.gr = new Gl(this.randFl, RAND, { alpha: true, premultipliedAlpha: true }); this.randBild = '';
   },
   oeffne() {
     if (this.offen) return;
@@ -94,7 +96,7 @@ const buehne = {
     this.wende(); this.zustand(); this.wecke();
     this.ladeText();
     if (this.motiv) this.motivZeigen();
-    this.vorher = performance.now(); this.schleife();
+    this.vorher = performance.now(); clearTimeout(this.pausenUhr); this.schleife();
   },
   schliesse() {
     if (!this.offen) return;
@@ -103,7 +105,7 @@ const buehne = {
     this.w.classList.remove('offen', 'ruhe');
     if (document.fullscreenElement) this.vollbild(false);
     this.gb.video?.pause();
-    setTimeout(() => { if (!this.offen) this.w.hidden = true; }, 420);
+    setTimeout(() => { if (this.offen) return; this.w.hidden = true; for (const g of [this.gb.gl, this.gr]) g.groesse(1, 1); }, 420); // gibt den Grafikspeicher frei
   },
   // Ein Video ohne Seite liefe sonst unsichtbar in Endlosschleife weiter
   weg() {
@@ -130,9 +132,8 @@ const buehne = {
   async cover(l, gilt) {
     const c = await ladeCover(l.bild).catch(e => { console.debug('[Lyrisma] Cover', e.message); return ohneCover(l); });
     if (!gilt()) return;
-    this.farben = c.farben; this.motiv = { bild: c.klein }; this.wende(); thema.cover(c.url, c.farben.hell);
+    this.farben = c.farben; this.motiv = { bild: c.klein, gross: c.gross }; this.wende(); thema.cover(c.klein, c.farben.hell);
     if (this.offen) this.motivZeigen();
-    c.gross?.then(g => { if (g && gilt() && this.motiv.bild === c.klein) { this.motiv.bild = g; if (this.offen && !this.gb.video) this.gb.zeige(g, true); } });
   },
   // Lyrics und Beat erst holen, wenn die Anzeige offen ist: vorher geht kein Titel an fremde Dienste
   ladeText(versuch = 0) {
@@ -150,7 +151,12 @@ const buehne = {
       if (versuch < 3) setTimeout(() => { if (this.offen && aktuell === l && !this.lyr) this.ladeText(versuch + 1); }, 6000 * (versuch + 1));
     });
   },
-  motivZeigen() { this.gb.zeige(this.motiv.video || this.motiv.bild); if (this.motiv.video) this.motiv.video.play().catch(() => {}); else if (aktuell) this.ladeVideo(aktuell, this.abbruch.signal); },
+  // Das große Cover erst laden, wenn man es sieht
+  schaerfe({ bild, gross } = this.motiv) {
+    this.motiv.gross = null;
+    gross?.().then(g => { if (g && this.motiv.bild === bild) { this.motiv.bild = g; if (this.offen && !this.gb.video) this.gb.zeige(g, true); } });
+  },
+  motivZeigen() { this.schaerfe(); this.gb.zeige(this.motiv.video || this.motiv.bild); if (this.motiv.video) this.motiv.video.play().catch(() => {}); else if (aktuell) this.ladeVideo(aktuell, this.abbruch.signal); },
   ladeVideo(l, signal) {
     if (!E.canvas || this.motiv?.video || this.laedt === l.uri) return;
     this.laedt = l.uri;
@@ -197,13 +203,15 @@ const buehne = {
   },
   schleife() {
     if (!this.offen) return;
-    requestAnimationFrame(() => this.schleife());
-    const jetzt = performance.now(), dt = (jetzt - this.vorher) / 1000;
-    if (dt < 0.0095) return; // höchstens rund 100 Bilder pro Sekunde
+    // In der Pause treibt nur der Leuchtrand langsam weiter, dafür reichen 30 Bilder pro Sekunde
+    const weiter = () => requestAnimationFrame(() => this.schleife());
+    if (!this.spielt && this.gb.ruht) this.pausenUhr = setTimeout(weiter, 28); else weiter();
+    const jetzt = performance.now(), dt = (jetzt - this.vorher) / 1000, unscharf = this.gb.weich > 1.5;
+    if (dt < (unscharf ? 0.0155 : 0.0095)) return; // höchstens rund 100 Bilder pro Sekunde, hinter Lyrics 60. Die Wörter bewegt der Browser selbst
     this.vorher = jetzt;
     if (this.verloren()) { try { this.grafik(); if (this.motiv) this.motivZeigen(); } catch { this.vorher = jetzt + 500; } return; }
     const ms = stelle(), t = ms + versatz(), dauer = laenge() || 1;
-    const b = takt.bei(ms, this.spielt), ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const b = takt.bei(ms, this.spielt), ruhig = wenigBewegung.matches;
     // Regie: Pause = Karte, Gesang = Lyrics, lange Pause im Gesang = Cover
     const mitText = E.lyricsAn && !!this.lyr?.zeilen.length;
     const seite = E.ansicht === 'seite' && mitText, br = innerWidth, ho = innerHeight; // neben dem Cover bleibt der Text auch in Pausen stehen
@@ -220,17 +228,19 @@ const buehne = {
     // Das Plakat braucht ein farbiges Bild über die ganze Breite, helle Cover werden dafür abgedunkelt
     const voll = lyrics && !seite, plakat = voll && this.stil instanceof PlakatStil;
     const hell = !voll ? 1 : plakat ? Math.min(1, klemme(0.53 / (this.farben?.hell || 0.5), 0.4, 1) * E.hinterLyrics / 30) : E.hinterLyrics / 100;
-    const dpr = Math.min(devicePixelRatio, 1.25);
-    this.gb.gl.groesse(Math.round(br * dpr), Math.round(ho * dpr));
-    this.gb.male(Math.min(dt, 0.1), { ...platz, karte: seite || !this.spielt ? 1 : 0, hinter: seite ? E.hinterLyrics / 100 : 0, hell, weich: plakat ? 1.6 : voll ? 3.4 : 0, fuell: plakat ? 1 : 0, boden: plakat && this.w.classList.contains('ruhe') ? 0.35 : 0.93, farbig: E.grund === 'farbig' ? (this.spielt ? 1 : 0.7) : 0 },
-      { zeit: jetzt / 1000 % 3600, puls: b.puls, energie: b.energie, beweg: ruhig ? 0 : { aus: 0, sanft: 1, lebendig: 2 }[E.bewegung], f1: this.rand1, f2: this.rand2 });
+    const dpr = Math.min(devicePixelRatio, 1.25) * (unscharf ? 0.5 : 1), karte = seite || !this.spielt, farbig = E.grund === 'farbig', steht = karte || ruhig || E.bewegung === 'aus'; // unscharf reicht die halbe Auflösung
+    if (this.gb.gl.groesse(Math.round(br * dpr), Math.round(ho * dpr))) this.gb.frisch = true;
+    this.gb.male(Math.min(dt, 0.1), { ...platz, karte: karte ? 1 : 0, hinter: seite ? E.hinterLyrics / 100 : 0, hell, weich: plakat ? 1.6 : voll ? 3.4 : 0, fuell: plakat ? 1 : 0, boden: plakat && this.w.classList.contains('ruhe') ? 0.35 : 0.93, farbig: farbig ? (this.spielt ? 1 : 0.7) : 0 },
+      { zeit: jetzt / 1000 % 3600, puls: b.puls, energie: b.energie, beweg: ruhig ? 0 : { aus: 0, sanft: 1, lebendig: 2 }[E.bewegung], f1: this.rand1, f2: this.rand2 },
+      steht ? (seite || farbig ? 0.06 : Infinity) : unscharf ? 0.031 : 0); // die Karte steht still, höchstens der Grund dahinter treibt
     this.randFl.hidden = !E.rand;
     if (E.rand) {
       const k = 0.5 * Math.min(devicePixelRatio, 1.5), fest = E.randArt === 'fest', puls = E.randArt === 'takt' && !ruhig ? b.puls : 0;
       this.gr.groesse(Math.round(br * k), Math.round(ho * k));
       this.randZeit = (this.randZeit || 0) + (fest || ruhig ? 0 : dt * (this.spielt ? 1 + b.energie * 0.8 : 0.4));
-      this.gr.setze({ mass: [this.gr.c.width, this.gr.c.height], zeit: this.randZeit, dicke: (2 + E.randDicke * 0.26) * k, glut: (4 + E.randGlut * 0.9) * k, puls, energie: E.randArt === 'takt' ? b.energie : 0.5, stark: this.spielt ? 1 : 0.6, radius: (ANDROID ? window.gkEcke ?? 34 : document.fullscreenElement ? 28 : 20) * k, f1: this.rand1, f2: this.rand2 });
-      this.gr.male();
+      const werte = { mass: [this.gr.c.width, this.gr.c.height], zeit: this.randZeit, dicke: (2 + E.randDicke * 0.26) * k, glut: (4 + E.randGlut * 0.9) * k, puls, energie: E.randArt === 'takt' ? b.energie : 0.5, stark: this.spielt ? 1 : 0.6, radius: (ANDROID ? window.gkEcke ?? 34 : document.fullscreenElement ? 28 : 20) * k, f1: this.rand1, f2: this.rand2 };
+      const neu = Object.values(werte).join();
+      if (neu !== this.randBild) { this.randBild = neu; this.gr.setze(werte); this.gr.male(); }
     }
     const sek = Math.floor(ms / 1000);
     if (sek !== this.sek) {
@@ -239,7 +249,7 @@ const buehne = {
       const d = new Date();
       this.stunde.textContent = d.toLocaleTimeString('de', { hour: 'numeric', minute: '2-digit' }); this.datum.textContent = d.toLocaleDateString('de', { weekday: 'long', day: 'numeric', month: 'long' });
     }
-    if (!this.zieht) { this.lauf.value = ms / dauer * 1000; }
-    this.lauf.style.setProperty('--w', this.lauf.value / 1000);
+    const weit = this.zieht ? +this.lauf.value : Math.round(ms / dauer * 1000);
+    if (weit !== this.weit) { this.weit = weit; this.lauf.value = weit; this.lauf.style.setProperty('--w', weit / 1000); }
   },
 };
